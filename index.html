@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="ca">
+<html lang="ca" data-page="cat">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Mi Mejor Versión · Grup de versions per a casaments | Grupo de versiones para bodas</title>
-<meta name="description" content="Grup de versions en directe per a casaments i festes majors a Barcelona i tota Catalunya: pop, rock i himnes per no parar de ballar. Grupo de versiones para bodas en Barcelona y toda Cataluña.">
+<title>Mi Mejor Versión · Grup de versions per a casaments a Barcelona</title>
+<meta name="description" content="Grup de versions en directe per a casaments i festes majors a Barcelona i tota Catalunya: pop, rock i himnes per no parar de ballar.">
 <meta name="keywords" content="grup de versions, grup versions casament, música casament, festa major, orquestra, grupo de versiones, grupo versiones boda, música boda, fiestas mayores">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.mimejorversiongrupo.com/">
-<meta property="og:description" content="Grup de versions en directe per a casaments i festes majors. Grupo de versiones para bodas y fiestas mayores.">
+<meta property="og:description" content="Grup de versions en directe per a casaments i festes majors a Barcelona i tota Catalunya.">
 <meta property="og:title" content="Mi Mejor Versión · Grup de versions per a casaments">
 <meta property="og:site_name" content="Mi Mejor Versión">
 <meta property="og:locale" content="ca_ES">
@@ -24,6 +24,9 @@
 <link rel="icon" href="/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="canonical" href="https://www.mimejorversiongrupo.com/">
+<link rel="alternate" hreflang="ca" href="https://www.mimejorversiongrupo.com/">
+<link rel="alternate" hreflang="es" href="https://www.mimejorversiongrupo.com/es/">
+<link rel="alternate" hreflang="x-default" href="https://www.mimejorversiongrupo.com/">
 <meta name="theme-color" content="#4D98D2">
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"MusicGroup","@id":"https://www.mimejorversiongrupo.com/#grup","name":"Mi Mejor Versión","url":"https://www.mimejorversiongrupo.com/","logo":"https://www.mimejorversiongrupo.com/favicon.png","image":"https://www.mimejorversiongrupo.com/assets/foto-grup.webp","description":"Grup de versions en directe per a casaments, festes majors i festes privades. Grupo de versiones en directo para bodas, fiestas mayores y fiestas privadas.","genre":["Versions","Pop","Rock","Música de festa"],"email":"info@mimejorversiongrupo.com","telephone":["+34619623711","+34666143736"],"member":[{"@type":"Person","name":"Albert","roleName":"Bateria"},{"@type":"Person","name":"Pabel","roleName":"Baix"},{"@type":"Person","name":"Guillem","roleName":"Veu"},{"@type":"Person","name":"Oriol","roleName":"Guitarra"},{"@type":"Person","name":"Joel","roleName":"Teclats"}],"sameAs":["https://www.instagram.com/mimejorversiongrupo","https://www.tiktok.com/@mimejorversiongrupo","https://www.youtube.com/@mimejorversiongrupo","https://www.bodas.net/musica/mi-mejor-version--e245306","https://linktr.ee/mimejorversionmusic"],"areaServed":[{"@type":"AdministrativeArea","name":"Província de Barcelona"},{"@type":"AdministrativeArea","name":"Catalunya"}],"knowsLanguage":["ca","es"],"knowsAbout":["Música per a casaments","Música para bodas","Festes majors","Grup de versions","Grupo de versiones"]},{"@type":"WebSite","@id":"https://www.mimejorversiongrupo.com/#web","url":"https://www.mimejorversiongrupo.com/","name":"Mi Mejor Versión","inLanguage":["ca","es"],"publisher":{"@id":"https://www.mimejorversiongrupo.com/#grup"}}]}</script>
 <style>.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
@@ -540,9 +543,14 @@ input[type=date]::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.85}
     document.documentElement.lang=esp?'es':'ca';
     syncVideos();
   }
+  // Cada idioma té la seva adreça: / (català) i /es/ (castellà), per a Google.
+  var HERE=document.documentElement.getAttribute('data-page')==='esp'?'esp':'cat';
+  function urlOf(l){ return l==='esp'?'/es/':'/'; }
   document.querySelectorAll('.lang').forEach(function(b){
     b.addEventListener('click',function(){
-      var l=b.dataset.lang; try{localStorage.setItem('mmv-lang',l)}catch(e){} if(location.hash!=='#'+l) history.replaceState(null,'','#'+l); show(l); window.scrollTo(0,0);
+      var l=b.dataset.lang; try{localStorage.setItem('mmv-lang',l)}catch(e){}
+      if(l!==HERE){ location.href=urlOf(l); return; }
+      window.scrollTo(0,0);
     });
   });
   function pref(){
@@ -551,7 +559,11 @@ input[type=date]::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.85}
     for(var i=0;i<L.length;i++){ if(L[i].indexOf('ca')===0) return 'cat'; if(L[i].indexOf('es')===0) return 'esp'; }
     return 'cat';
   }
-  function fromHash(){ var h=location.hash; show(h==='#esp'?'esp':h==='#cat'?'cat':pref()); }
+  function fromHash(){
+    var h=location.hash, want=h==='#esp'?'esp':h==='#cat'?'cat':(HERE==='cat'?pref():HERE);
+    if(want!==HERE){ location.replace(urlOf(want)); return; }
+    show(HERE);
+  }
   window.addEventListener('hashchange',fromHash); fromHash();
   document.querySelectorAll('.tape .case').forEach(function(b){
     b.addEventListener('click',function(){
