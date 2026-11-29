@@ -58,6 +58,7 @@ h2{font-size:clamp(34px,6vw,52px);margin-bottom:22px}
 .price{font:800 30px/1.1 'Poppins',Arial,sans-serif;color:var(--yellow);margin:10px 0 4px!important}
 .grid.one{grid-template-columns:minmax(0,520px);justify-content:center}
 .box.center{text-align:center}
+.credit{margin:10px 0 0;text-align:right;font-size:13px;opacity:.8}
 .note{text-align:center;font-size:14px;opacity:.85;margin:16px 0 0}
 mark.todo{background:transparent;color:inherit;outline:2px dashed var(--salmon);outline-offset:2px;border-radius:4px;padding:0 4px}
 mark.todo::before{content:"✎ ";color:var(--salmon)}
@@ -93,6 +94,7 @@ mark.todo::before{content:"✎ ";color:var(--salmon)}
 .gal img{width:100%;height:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block}
 .gal .wide{grid-column:span 2;aspect-ratio:auto}
 .gal .wide img{aspect-ratio:2/1}
+.gal img{background:#3f86bd}
 .bn{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:18px 28px;margin-top:22px;background:var(--cream);color:var(--ink);border-radius:14px;padding:18px 22px;text-decoration:none}
 .bn img{height:52px;width:auto;display:block;filter:brightness(.35)}
 .bn span{font-weight:600}
@@ -188,13 +190,15 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset
 
 <section id="fotos">
 <h2>FOTOS</h2>
-<div class="todo-box"><span class="t-ca"><b>Pendent (Oriol):</b> ara hi ha fotos de concerts. Envieu-nos fotos de casaments (amb permís dels nuvis) per substituir-les.</span><span class="t-es"><b>Pendiente (Oriol):</b> ahora hay fotos de conciertos. Enviadnos fotos de bodas (con permiso de los novios) para sustituirlas.</span></div>
 <div class="gal">
-<div class="wide"><img src="assets/foto-escenari.webp" width="1200" height="800" alt="Mi Mejor Versión en directe" loading="lazy"></div>
-<div><img src="assets/foto-salt.webp" width="1200" height="801" alt="" loading="lazy"></div>
-<div><img src="assets/foto-vinya.webp" width="576" height="384" alt="" loading="lazy"></div>
-<div class="wide"><img src="assets/hero-poster.webp" width="1280" height="720" alt="" loading="lazy"></div>
+<div class="wide"><img src="assets/casaments/escenari-banda.webp" width="1200" height="800" alt="Mi Mejor Versión a l’escenari" loading="lazy"></div>
+<div><img src="assets/casaments/salt.webp" width="1200" height="800" alt="El cantant saltant a l’escenari" loading="lazy"></div>
+<div><img src="assets/casaments/trio.webp" width="1200" height="800" alt="Tres músics de Mi Mejor Versión tocant junts" loading="lazy"></div>
+<div class="wide"><img src="assets/casaments/public.webp" width="1200" height="800" alt="Públic ballant davant l’escenari" loading="lazy"></div>
+<div class="wide"><img src="assets/casaments/banda-logo.webp" width="1200" height="800" alt="La banda amb el logo de Mi Mejor Versión" loading="lazy"></div>
+<div><img src="assets/casaments/energia.webp" width="1200" height="800" alt="Mi Mejor Versión en directe" loading="lazy"></div>
 </div>
+<p class="credit"><span class="t-ca">Fotos: Albert Raga · Mollet del Vallès, agost de 2026</span><span class="t-es">Fotos: Albert Raga · Mollet del Vallès, agosto de 2026</span></p>
 <a class="bn" href="https://www.bodas.net/musica/mi-mejor-version--e245306" target="_blank" rel="noopener"><img src="assets/bodasnet.webp" width="575" height="160" alt="bodas.net"><span><span class="t-ca">Trobeu-nos també a bodas.net →</span><span class="t-es">Encontradnos también en bodas.net →</span></span></a>
 </section>
 
