@@ -30,6 +30,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .pill-link{background:var(--yellow);color:var(--ink);border-radius:999px;padding:7px 14px;font:700 12px/1 'Poppins',Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;text-decoration:none;white-space:nowrap}
 .lang{background:none;border:0;cursor:pointer;color:var(--ink);opacity:.6;font:400 17px/1 'Poppins',Arial,sans-serif;padding:8px 2px}
 .lang.on,.lang:hover{opacity:1}
+.strip{display:block;text-align:center;background:var(--navy);color:var(--yellow);font:600 14px/1.4 'Poppins',Arial,sans-serif;padding:10px 16px;text-decoration:none}
+.strip:hover{text-decoration:underline}
 main{max-width:920px;margin:0 auto;padding:0 20px 64px}
 section{margin:0 0 64px}
 .ttl,h1,h2{font-family:'TAY Sundae','Brush Script MT',cursive;font-weight:400;line-height:1.05;margin:0;color:#fff;text-align:center}
@@ -135,6 +137,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset
 <body data-lang="cat">
 <header class="nav"><a href="./" class="logo" aria-label="Mi Mejor Versión"><img src="assets/logo-nav.webp" alt=""></a>
 <div class="nr"><a class="pill-link" href="#contacte"><span class="t-ca">Pressupost</span><span class="t-es">Presupuesto</span></a><button type="button" class="lang" data-lang="cat">CAT</button><button type="button" class="lang" data-lang="esp">ESP</button></div></header>
+<a class="strip" href="./"><span class="t-ca">També fem festes majors i festes privades · Veure la web →</span><span class="t-es">También hacemos fiestas mayores y fiestas privadas · Ver la web →</span></a>
 <main>
 <section class="hero">
 <h1><span class="t-ca">CASAMENTS</span><span class="t-es">BODAS</span></h1>
@@ -235,7 +238,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset
     document.getElementById('idioma').value=l.toUpperCase();
     document.getElementById('next').value='https://www.mimejorversiongrupo.com/casaments.html?enviat=1#'+l;
     document.title=l==='esp'?'Grupo de música para bodas en Barcelona · Mi Mejor Versión':'Grup de música per a casaments a Barcelona · Mi Mejor Versión';
-    document.querySelector('.logo').href=l==='esp'?'es/':'./';}
+    document.querySelector('.logo').href=document.querySelector('.strip').href=l==='esp'?'es/':'./';}
   function pref(){try{var p=localStorage.getItem('mmv-lang');if(p==='cat'||p==='esp')return p}catch(e){}
     var L=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'ca']).map(function(x){return String(x).toLowerCase()});
     for(var i=0;i<L.length;i++){if(L[i].indexOf('ca')===0)return 'cat';if(L[i].indexOf('es')===0)return 'esp'}return 'cat'}
