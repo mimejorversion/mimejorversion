@@ -234,7 +234,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset
     document.getElementById('idioma').value=l.toUpperCase();
     document.getElementById('next').value='https://www.mimejorversiongrupo.com/casaments.html?enviat=1#'+l;
     document.title=l==='esp'?'Grupo de música para bodas en Barcelona · Mi Mejor Versión':'Grup de música per a casaments a Barcelona · Mi Mejor Versión';
-    document.querySelector('.logo').href='./#'+l;}
+    document.querySelector('.logo').href=l==='esp'?'es/':'./';}
   function pref(){try{var p=localStorage.getItem('mmv-lang');if(p==='cat'||p==='esp')return p}catch(e){}
     var L=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'ca']).map(function(x){return String(x).toLowerCase()});
     for(var i=0;i<L.length;i++){if(L[i].indexOf('ca')===0)return 'cat';if(L[i].indexOf('es')===0)return 'esp'}return 'cat'}
