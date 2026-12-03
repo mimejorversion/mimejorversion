@@ -17,9 +17,9 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 BASE = "https://www.mimejorversiongrupo.com/"
 ES_URL = BASE + "es/"
 
-TITLE = "Mi Mejor Versión · Grupo de versiones para bodas en Barcelona"
-DESC = ("Grupo de versiones en directo para bodas y fiestas mayores en Barcelona y toda "
-        "Cataluña: pop, rock e himnos para no parar de bailar.")
+TITLE = "Mi Mejor Versión · Grupo de versiones para fiestas mayores y bodas en Barcelona"
+DESC = ("Grupo de versiones en directo para fiestas mayores, bodas y fiestas privadas en Barcelona "
+        "y toda Cataluña: 2 horas sin pausas y 66 canciones de ABBA al perreo.")
 OG_TITLE = "Mi Mejor Versión · Grupo de versiones para bodas"
 OG_DESC = "Grupo de versiones en directo para bodas y fiestas mayores en Barcelona y toda Cataluña."
 OG_IMG_ALT = "Mi Mejor Versión saludando al público tras un concierto"
