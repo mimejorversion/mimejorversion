@@ -287,6 +287,14 @@ input[type=date]::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.85}
 .m-rep .rep-dd .xd.m-l{left:calc(50% - 70px)!important}
 .m-rep .rep-dd .xd.m-r{right:calc(50% - 70px)!important}
 .fdd{pointer-events:none}
+/* Portada: en pantalles horitzontals més altes que el disseny (p. ex. iPad), el vídeo s'allarga fins a baix de la pantalla i la resta baixa el mateix */
+.desk>.page:first-child{--ex:0px}
+@supports (height:100svh){@media (orientation:landscape){.desk>.page:first-child{--ex:max(0px,calc(100svh - 615.75 * var(--u)))}}}
+.desk>.page:first-child{height:calc(var(--H) * var(--u) + var(--ex))}
+.desk>.page:first-child>.b,.desk>.page:first-child>.w{top:calc((var(--y) - var(--off,0)) * var(--u) + var(--ex))}
+.desk>.page:first-child>.nav-bg,.desk>.page:first-child>.navlogo,.desk>.page:first-child>.hero,.desk>.page:first-child>.lang{top:calc(var(--y) * var(--u))}
+.desk>.page:first-child>.hero{height:calc(var(--h) * var(--u) + var(--ex))}
+.hero-video{min-height:100%}
 .m-form{position:relative}
 .m-form>*:not(.xdd){position:relative;z-index:1}
 </style>
