@@ -144,9 +144,17 @@ header a{color:#fff}
 <label class="chk"><input id="m_dk" type="checkbox" checked> Declarar dietes i km del músic (redueix impostos)</label>
 <button class="btn alt" id="reset" type="button" style="margin-bottom:18px">Tornar als valors inicials</button>
 </details>
-<details id="rep" class="wide"><summary>Repartiment entre músics</summary>
-<p class="nota" style="margin-top:0">Està protegit amb contrasenya.</p>
-<form id="repLock" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-bottom:18px"><input id="repPw" type="password" autocomplete="current-password" aria-label="Contrasenya" placeholder="Contrasenya"><button class="btn" style="margin:0;padding:0 18px;width:auto" type="submit">Obrir</button><p id="repErr" class="nota" style="margin:0;grid-column:1/-1"></p></form>
+<details id="rep" class="wide">
+<summary>Repartiment entre músics</summary>
+<p class="nota" style="margin-top:0">Intern: no surt al PDF del pressupost.</p>
+<div class="row">
+<div><label for="qui">Qui aconsegueix el bolo?</label><select id="qui"><option>Oriol</option><option>Guillem</option><option>Pablo</option><option>Albert</option><option>Joel</option><option>Extern</option></select></div>
+<div><label for="extNom">Nom de l'extern <small>(si n'hi ha)</small></label><input id="extNom" placeholder="Nom"></div>
+</div>
+<label class="chk"><input id="tecExt" type="checkbox" checked> El tècnic de so es paga a part (és despesa)</label>
+<ul id="repDesp" class="llista"></ul>
+<div class="scroll"><table id="repT"><thead><tr><th>Músic</th><th>Base</th><th>Bonus</th><th>Total</th><th>Import</th></tr></thead><tbody></tbody></table></div>
+<div style="height:18px"></div>
 </details>
 </main>
 
@@ -194,8 +202,18 @@ $('gastos').addEventListener('click',e=>{const d=e.target.dataset.del;if(d!==und
 $('addG').addEventListener('click',()=>{G.push({c:'',v:''});drawG();$('gastos').lastElementChild.querySelector('input').focus()});
 drawG();
 window.claude?.hot?.ready?.(d=>{if(d&&Array.isArray(d.G)&&d.G.length){G=d.G;drawG();calc()}});
-function rep(c){window.__rep&&window.__rep(c)}
-window.__h={$,eur2,esc,n};
+const MUS=[['Oriol',.245],['Guillem',.245],['Pablo',.17],['Albert',.17],['Joel',.17],['Extern',0]];
+function rep(c){
+ const qui=$('qui').value,tecD=$('tecExt').checked?c.tec:0;
+ const D=[['Combustible',c.comb],['Peatges',c.peat],['Allotjament',c.allot],['Tècnic de so',tecD],...c.gL.map(([a,b])=>[esc(a),b])].filter(x=>x[1]);
+ const desp=D.reduce((a,x)=>a+x[1],0),rest=c.net-desp;
+ $('repDesp').innerHTML='<li><span>Import del concert (net per al grup)</span><span>'+eur2(c.net)+'</span></li>'+D.map(([a,b])=>'<li><span>− '+a+'</span><span>'+eur2(b)+'</span></li>').join('')+'<li><span><b>Total net a repartir</b></span><span>'+eur2(rest)+'</span></li>';
+ const altre=['Pablo','Albert','Joel','Extern'].includes(qui);
+ const ext=$('extNom').value.trim();
+ const rows=MUS.map(([m,b])=>{const bo=m==qui&&altre?.03:(altre&&(m=='Oriol'||m=='Guillem'))?-.015:0;return[m,b,bo,b+bo]}).filter(r=>r[0]!='Extern'||qui=='Extern');
+ const pc=x=>(Math.round(x*1000)/10).toLocaleString('ca-ES')+'%';
+ $('repT').tBodies[0].innerHTML=rows.map(([m,b,bo,t])=>'<tr><td>'+(m=='Extern'&&ext?esc(ext):m)+'</td><td>'+pc(b)+'</td><td>'+(bo?(bo>0?'+':'')+pc(bo):'–')+'</td><td>'+pc(t)+'</td><td>'+eur2(rest*t)+'</td></tr>').join('')+'<tr class="tot"><td>Total</td><td></td><td></td><td>'+pc(rows.reduce((a,r)=>a+r[3],0))+'</td><td>'+eur2(rest*rows.reduce((a,r)=>a+r[3],0))+'</td></tr>';
+}
 function calc(){
  const dur=Math.max(1.5,parseFloat($('dur').value)||2),eq=$('eq').value,t=$('tipus').value,km=n('km');
  const base=n('t_base'),durAdj=dur>2?n('t_mitja'):dur<2?-n('t_menys'):0;
@@ -307,20 +325,6 @@ async function ruta(){if(busy)return;
  busy=false;b.hidden=false;
 }
 calc();
-}
-</script>
-
-<script>
-{const B={"s": "mALYOY4SM+XrFaGnpkgRJQ==", "i": "finP/H2UGk8Cg4ve", "n": 250000, "c": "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"};
-const d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-async function obre(pw){const k0=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
- const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:d(B.s),iterations:B.n,hash:'SHA-256'},k0,{name:'AES-GCM',length:256},false,['decrypt']);
- const p=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:d(B.i)},k,d(B.c))));
- const old=document.getElementById('rep'),t=document.createElement('template');t.innerHTML=p.html;const nw=t.content.firstElementChild;nw.open=old.open||true;old.replaceWith(nw);
- new Function(p.js)();document.dispatchEvent(new Event('input'));try{localStorage.setItem('mmv-rep',pw)}catch(e){}}
-document.getElementById('repLock').addEventListener('submit',async e=>{e.preventDefault();const er=document.getElementById('repErr');er.textContent='Comprovant…';
- try{await obre(document.getElementById('repPw').value)}catch(x){er.textContent='Contrasenya incorrecta.'}});
-try{const g=localStorage.getItem('mmv-rep');if(g)obre(g).then(()=>{document.getElementById('rep').open=false}).catch(()=>localStorage.removeItem('mmv-rep'))}catch(e){}
 }
 </script>
 <script src="pdf.js"></script>
