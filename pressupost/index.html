@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Calculadora de pressupostos MMV</title>
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="googlebot" content="noindex, nofollow">
+<meta name="claude:search" content="Calculadora per fer pressupostos ràpids d'actuacions d'un grup de versions. S'hi posa la data i l'hora, la durada del concert, si cal equip de so i llums o tècnic de so, si va amb factura (Mustramit), si cal allotjament, i on és el bolo; calcula sola els quilòmetres i els peatges fins al lloc, i calcula el preu amb el combustible i el repartiment entre músics d'una furgoneta i un cotxe anada i tornada. Té un apartat de tarifes editables i un botó que genera el pressupost en PDF. Fons blau i crema amb tocs salmó i groc.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--blau:#4d98d2;--crema:#f7f7f1;--salmo:#f4a58a;--groc:#f7d154;
+--bg:light-dark(#f7f7f1,#14222e);--card:light-dark(#fff,#1d3142);--ink:light-dark(#16283a,#f7f7f1);--soft:light-dark(#5b6b7a,#b9c6d1);--line:light-dark(#e3e3da,#2f4556)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--blau);color:#fff;padding:22px max(16px,4vw) 70px}
+h1{font:800 clamp(30px,7vw,46px)/1.05 "Baloo 2",system-ui,sans-serif;margin:0}
+header p{margin:6px 0 0;opacity:.92}
+main{max-width:1000px;margin:-52px auto 0;padding:0 max(16px,4vw) 40px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){main{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:start}}
+section{background:var(--card);border-radius:18px;padding:18px;box-shadow:0 2px 10px #0001}
+h2{font:800 22px/1.1 "Baloo 2",system-ui,sans-serif;margin:0 0 12px}
+label{display:block;font-weight:700;margin:14px 0 6px}
+label small,.nota{font-weight:400;color:var(--soft);font-size:14px}
+input,select{font:inherit;font-size:16px;width:100%;min-height:46px;padding:8px 12px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+input:focus,select:focus,button:focus-visible,summary:focus-visible{outline:3px solid var(--groc);outline-offset:1px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button{flex:1 1 auto;min-height:46px;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;font:700 15px "Nunito Sans",sans-serif;padding:6px 12px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--blau);border-color:var(--blau);color:#fff}
+.chk{display:flex;gap:10px;align-items:center;font-weight:700;margin:14px 0 0;min-height:44px}
+.chk input{width:24px;min-height:24px;height:24px;accent-color:var(--blau)}
+#res{background:var(--groc);color:#16283a}
+#total{font:800 clamp(44px,12vw,64px)/1 "Baloo 2",system-ui,sans-serif;margin:4px 0 2px}
+#res .sub{font-size:15px}
+#det{list-style:none;padding:0;margin:14px 0 0;border-top:2px solid #16283a22}
+#det li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #16283a1f}
+#det li span:last-child{font-weight:700;white-space:nowrap}
+.btn{display:block;width:100%;min-height:50px;margin-top:14px;border:0;border-radius:14px;background:#16283a;color:#fff;font:800 18px "Baloo 2",sans-serif;cursor:pointer}
+.btn.alt{background:transparent;color:inherit;border:2px solid currentColor;font-size:16px}
+#copiat{min-height:20px;font-size:14px;margin:6px 0 0;text-align:center}
+details{background:var(--card);border-radius:18px;padding:0 18px;box-shadow:0 2px 10px #0001}
+summary{font:800 22px "Baloo 2",sans-serif;padding:16px 0;cursor:pointer;min-height:44px}
+.prov{display:inline-block;background:var(--salmo);color:#16283a;font-size:12px;font-weight:700;border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:2px}
+#tar .row{margin-bottom:4px}
+a{color:var(--blau);font-weight:700}
+header a{color:#fff}
+#rep table{width:100%;border-collapse:collapse;margin-top:12px}#rep th,#rep td{padding:8px 6px;white-space:nowrap;border-bottom:1px solid var(--line);text-align:right}#rep th:first-child,#rep td:first-child{text-align:left}#rep tr.tot td{font-weight:800;border-top:2px solid var(--ink)}
+.llista{list-style:none;padding:0;margin:12px 0 0}.llista li{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--line)}.llista li span:last-child{font-weight:700;white-space:nowrap}
+.wide{grid-column:1/-1}
+.grow{display:grid;grid-template-columns:minmax(0,1fr) 96px 46px;gap:8px;margin-bottom:8px}.grow button{min-height:46px;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;font-size:22px;cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+<img src="logo.webp" alt="Mi Mejor Versión" width="220" height="134" style="display:block;max-width:55%;height:auto;margin:0 auto 6px">
+<h1>Pressupost d'un bolo</h1>
+<label for="lloc" style="color:#fff;margin-top:16px">On és el bolo?</label>
+<input id="lloc" placeholder="Escriu el poble, ex.: Cardona" autocomplete="off" style="font-size:20px;min-height:56px;background:#fff;color:#16283a;border-color:#fff">
+<p id="rutaInfo" aria-live="polite" style="margin:8px 0 0;font-size:15px"></p>
+<button id="ruta" type="button" hidden style="margin-top:8px;min-height:44px;border:2px solid #fff;background:transparent;color:#fff;border-radius:12px;padding:6px 14px;font:700 15px 'Nunito Sans',sans-serif;cursor:pointer">Tornar a calcular</button>
+</header>
+<main>
+<section id="dades">
+<h2>El bolo</h2>
+<label for="client">Client <small>(surt al PDF, ex.: Boda Diego y Marta)</small></label>
+<input id="client" placeholder="Nom del client o de l'esdeveniment">
+<div class="row">
+<div><label for="data">Dia</label><input id="data" type="date"></div>
+<div><label for="hora">Hora d'inici</label><input id="hora" type="time" value="22:00"><input id="tipus" type="hidden" value="fe"></div>
+</div>
+<label>Durada del concert <small>(mínim 1 h 30)</small></label>
+<div class="seg" id="durSeg"><button type="button" data-v="1.5">1 h 30</button><button type="button" data-v="2">2 h</button><button type="button" data-v="2.5">2 h 30</button></div>
+<input id="dur" type="hidden" value="2">
+<label>Equip de so i llums</label>
+<div class="seg" id="eqSeg"><button type="button" data-v="cap">No cal</button><button type="button" data-v="tot">El posem nosaltres</button></div>
+<label class="chk"><input id="tec" type="checkbox" checked> Posem nosaltres el tècnic de so *</label>
+<p class="nota" style="margin:0">* El tècnic de so és obligatori: si no el posa l'organització, el posem nosaltres.</p>
+<input id="eq" type="hidden" value="tot">
+<label for="km">Quilòmetres fins al lloc <small>(només anada)</small></label>
+<input id="km" type="number" inputmode="decimal" min="0" step="1" value="60">
+<details id="det2" hidden style="margin-top:8px;box-shadow:none;padding:0 12px;background:var(--bg)"><summary style="font-size:17px;padding:10px 0">Detalls de la ruta</summary><p class="nota" id="rutaDet" style="margin:0 0 12px"></p></details>
+<p class="nota" style="margin:6px 0 0">Es calcula sol quan escrius el lloc a dalt. També pots <a id="maps" href="https://www.google.com/maps/dir/" target="_blank" rel="noopener">obrir la ruta a Google Maps</a> des de <span id="origTxt"></span> i posar-ho a mà.</p>
+<div class="row">
+<div><label for="hores">Trajecte d'anada (hores)</label><input id="hores" type="number" inputmode="decimal" step="0.25" min="0" value="1"></div>
+<div><label>Horari</label><p id="nitTxt" style="margin:0;min-height:46px;display:flex;align-items:center;font-weight:700"></p></div>
+</div>
+<div id="allBox" hidden style="margin-top:12px;padding:12px;border-radius:12px;background:var(--salmo);color:#16283a">
+<b>* Allotjament obligatori</b> (més de 2 h de trajecte i concert de nit, a partir de les 19 h)
+<label for="allQui" style="margin-top:8px">Qui el posa</label><select id="allQui"><option value="org">L'organització</option><option value="nos">Nosaltres (el sumem al preu)</option></select>
+</div>
+<label for="peat">Peatges d'anada, per vehicle (€) <small>(es multiplica per 2 vehicles i per anada i tornada)</small></label>
+<input id="peat" type="number" inputmode="decimal" min="0" step="0.5" value="0">
+<label>Altres despeses <small>(sopar, parking, lloguers, material…)</small></label>
+<div id="gastos"></div>
+<button type="button" id="addG" class="btn alt" style="margin-top:0">+ Afegir despesa</button>
+<label for="fac">Factura</label>
+<select id="fac"><option value="no">Sense factura</option><option value="mt">Amb factura (Mustramit, 1 músic)</option></select>
+</section>
+
+<section id="res" aria-live="polite">
+<h2 style="margin:0">Preu del bolo</h2>
+<div id="total">–</div>
+<div class="sub" id="subt"></div>
+<ul id="det"></ul>
+<div class="seg" style="margin-top:14px"><button class="btn" id="veure" type="button" style="margin:0;flex:1 1 140px;background:var(--blau)">Veure el PDF</button><button class="btn" id="pdf" type="button" style="margin:0;flex:1 1 140px">Descarregar el PDF</button></div>
+<div class="seg" style="margin-top:8px"><button type="button" class="lang" data-l="ca" aria-pressed="true">En català</button><button type="button" class="lang" data-l="es" aria-pressed="false">En castellà</button></div>
+<p id="copiat"></p>
+</section>
+
+<details id="tar" class="wide">
+<summary>Tarifes i combustible</summary>
+<p class="nota" style="margin-top:0">Les marcades amb <span class="prov">provisional</span> encara són valors de mostra. Els canvis es guarden en aquest mòbil.</p>
+<div class="row">
+<div><label for="t_base">Preu base 2 h (€)</label><input id="t_base" type="number" inputmode="decimal" value="1300"></div>
+<div><label for="t_mitja">2 h 30: suma (€)</label><input id="t_mitja" type="number" inputmode="decimal" value="150"></div>
+<div><label for="t_menys">1 h 30: resta (€)</label><input id="t_menys" type="number" inputmode="decimal" value="100"></div>
+<div><label for="t_so">Equip de so i llums (€)</label><input id="t_so" type="number" inputmode="decimal" value="100"></div>
+<div><label for="t_tec">Tècnic de so (€)</label><input id="t_tec" type="number" inputmode="decimal" value="200"></div>
+</div>
+<p class="nota" style="margin:16px 0 0;font-weight:700">Vehicles i combustible</p>
+<div class="row">
+<div><label for="c_furgo">Furgoneta Peugeot Boxer L4H3 2010 (l/100 km) <span class="prov">estimat</span></label><input id="c_furgo" type="number" inputmode="decimal" step="0.1" value="11"></div>
+<div><label for="f_furgo">Furgoneta va amb</label><select id="f_furgo"><option value="d">Gasoil</option><option value="g">Benzina</option></select></div>
+<div><label for="c_cotxe">Cotxe VW Eos 2.0 TDI (l/100 km) <span class="prov">estimat</span></label><input id="c_cotxe" type="number" inputmode="decimal" step="0.1" value="6"></div>
+<div><label for="f_cotxe">Cotxe va amb</label><select id="f_cotxe"><option value="d">Gasoil</option><option value="g">Benzina</option></select></div>
+<div><label for="p_d">Gasoil (€/l)</label><input id="p_d" type="number" inputmode="decimal" step="0.001" value="1.638"></div>
+<div><label for="p_g">Benzina 95 (€/l)</label><input id="p_g" type="number" inputmode="decimal" step="0.001" value="1.442"></div>
+</div>
+<p class="nota">Preus mitjans a Espanya del 15-12-2026. Per veure el preu d'avui: <a href="https://geoportalgasolineras.es/" target="_blank" rel="noopener">Geoportal de gasolineres</a> (geoportalgasolineras.es).</p>
+<div class="row">
+<div><label for="orig">Sortim de</label><input id="orig" value="Mollet del Vallès"></div>
+<input id="arr" type="hidden" value="1">
+</div>
+<div class="row"><div><label for="t_all">Allotjament per persona i nit (€) <span class="prov">provisional</span></label><input id="t_all" type="number" inputmode="decimal" value="50"></div><div><label for="t_pers">Persones que viatgen</label><input id="t_pers" type="number" inputmode="numeric" value="5"></div></div>
+<p class="nota" style="margin:16px 0 0;font-weight:700">Factura amb Mustramit</p>
+<p class="nota" style="margin:4px 0 0">Es factura a nom d'un sol músic. Es calcula la base perquè, després de Seguretat Social, IRPF i el cost del servei, us quedi net el mateix que sense factura. Al client se li suma el 21% d'IVA. Dades de mustramit.com (desembre 2026).</p>
+<div class="row">
+<div><label for="m_irpf">Retenció IRPF (%)</label><input id="m_irpf" type="number" inputmode="decimal" value="15"></div>
+<div><label for="m_serv">Cost del servei (€)</label><input id="m_serv" type="number" inputmode="decimal" value="8"></div>
+</div>
+<label class="chk"><input id="m_dk" type="checkbox" checked> Declarar dietes i km del músic (redueix impostos)</label>
+<button class="btn alt" id="reset" type="button" style="margin-bottom:18px">Tornar als valors inicials</button>
+</details>
+<details id="rep" class="wide"><summary>Repartiment entre músics</summary>
+<p class="nota" style="margin-top:0">Està protegit amb contrasenya.</p>
+<form id="repLock" style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-bottom:18px"><input id="repPw" type="password" autocomplete="current-password" aria-label="Contrasenya" placeholder="Contrasenya"><button class="btn" style="margin:0;padding:0 18px;width:auto" type="submit">Obrir</button><p id="repErr" class="nota" style="margin:0;grid-column:1/-1"></p></form>
+</details>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const TAR=['t_base','t_mitja','t_menys','t_so','t_tec','c_furgo','f_furgo','c_cotxe','f_cotxe','p_d','p_g','orig','arr','m_irpf','m_serv','m_dk','t_all','t_pers'];
+const val=e=>e.type=='checkbox'?e.checked:e.value;const DEF={};TAR.forEach(k=>DEF[k]=val($(k)));
+const KEY='mmv-tarifes-v7';
+try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');for(const k in s)if($(k)){if($(k).type=='checkbox')$(k).checked=!!s[k];else $(k).value=s[k]}}catch(e){}
+const save=()=>{try{const o={};TAR.forEach(k=>o[k]=val($(k)));localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}};
+const n=i=>{const v=parseFloat(String($(i).value).replace(',','.'));return isFinite(v)?v:0};
+const eur=v=>v.toLocaleString('ca-ES',{minimumFractionDigits:0,maximumFractionDigits:0})+' €';
+const eur2=v=>v.toLocaleString('ca-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+const DIES={fe:'feiner',dv:'divendres',ds:'dissabte',dg:'diumenge',vf:'vigília de festiu',fs:'festiu'};
+const DIES_ES={fe:'laborable',dv:'viernes',ds:'sábado',dg:'domingo',vf:'víspera de festivo',fs:'festivo'};
+let lang='ca',last=null;
+
+function seg(id,hid){const w=$(id);const paint=()=>w.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==$(hid).value));
+ w.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$(hid).value=b.dataset.v;paint();calc()});paint();return paint}
+const pDur=seg('durSeg','dur'),pEq=seg('eqSeg','eq');
+
+$('data').addEventListener('change',()=>{const v=$('data').value;if(!v)return;const[y,m,d]=v.split('-').map(Number);const w=new Date(y,m-1,d).getDay();
+ $('tipus').value=w==5?'dv':w==6?'ds':w==0?'dg':'fe';calc()});
+
+// Mustramit: nòmina d'un artista per un dia (mustramit.com, detall_nomina i help_simulador)
+// SS empresa 33,35% sobre la base per trams + cobertures 4,5% de (base factura - servei). Verificat amb 2 simulacions reals de Mustramit (17-12-2026)
+const SSE=0.2360+0.0075+0.015+0.067+0.006+0.002, COB=0.045, SST=0.047+0.0015+0.016+0.001;
+const bSS=sal=>sal<340?sal:sal<577?340:sal<1038?428:sal<1737?511:678.6;
+function must(objectiu,kmT){
+ const irpf=n('m_irpf')/100,serv=n('m_serv'),dk=$('m_dk').checked;
+ const d=dk?26.67:0,k=dk?Math.min(kmT,900)*0.26:0;
+ const netDe=S=>S+d+k-SST*bSS(S)-irpf*S;
+ let lo=47.84,hi=objectiu*3+1000;
+ for(let i=0;i<80;i++){const m=(lo+hi)/2;if(netDe(m)<objectiu)lo=m;else hi=m}
+ const S=hi,ssT=SST*bSS(S),ir=irpf*S;
+ const r2=x=>Math.round(x*100)/100,sub=(S+d+k+SSE*bSS(S))/(1-COB),ssE=sub-(S+d+k),raw=serv+sub,B=r2(raw);
+ return {B,ssE,ssT,irpf:ir,serv,extra:B-raw};
+}
+const esc=t=>String(t).replace(/[&<>"']/g,ch=>'&#'+ch.charCodeAt(0)+';');
+let G=[{c:'',v:''}];
+function drawG(){$('gastos').innerHTML=G.map((g,i)=>'<div class="grow"><input aria-label="Concepte" placeholder="Concepte (ex.: lloguer de llums)" data-i="'+i+'" data-k="c" value="'+esc(g.c)+'"><input aria-label="Import" type="number" inputmode="decimal" placeholder="€" data-i="'+i+'" data-k="v" value="'+esc(g.v)+'"><button type="button" aria-label="Treure" data-del="'+i+'">×</button></div>').join('')}
+$('gastos').addEventListener('input',e=>{const t=e.target;if(t.dataset.k){G[+t.dataset.i][t.dataset.k]=t.value;window.claude?.hot?.snapshot?.(()=>({G}))}});
+$('gastos').addEventListener('click',e=>{const d=e.target.dataset.del;if(d!==undefined){G.splice(+d,1);if(!G.length)G.push({c:'',v:''});drawG();calc()}});
+$('addG').addEventListener('click',()=>{G.push({c:'',v:''});drawG();$('gastos').lastElementChild.querySelector('input').focus()});
+drawG();
+window.claude?.hot?.ready?.(d=>{if(d&&Array.isArray(d.G)&&d.G.length){G=d.G;drawG();calc()}});
+function rep(c){window.__rep&&window.__rep(c)}
+window.__h={$,eur2,esc,n};
+function calc(){
+ const dur=Math.max(1.5,parseFloat($('dur').value)||2),eq=$('eq').value,t=$('tipus').value,km=n('km');
+ const base=n('t_base'),durAdj=dur>2?n('t_mitja'):dur<2?-n('t_menys'):0;
+ const equip=eq=='tot'?n('t_so'):0,tec=$('tec').checked?n('t_tec'):0;
+ const dia=0;
+ const pr=f=>f=='d'?n('p_d'):n('p_g');
+ const kmT=km*2;
+ const fFurgo=kmT*n('c_furgo')/100*pr($('f_furgo').value),fCotxe=kmT*n('c_cotxe')/100*pr($('f_cotxe').value);
+ const gL=G.map(g=>[g.c.trim()||'Despesa sense nom',parseFloat(String(g.v).replace(',','.'))||0]).filter(x=>x[1]);
+ const comb=fFurgo+fCotxe,peat=n('peat')*4,alt=gL.reduce((a,x)=>a+x[1],0);
+ const hh=parseInt(($('hora').value||'22').split(':')[0],10),nit=!(hh>=6&&hh<19);$('nitTxt').textContent=nit?'De nit':'De dia';const allOb=n('hores')>2&&nit;$('allBox').hidden=!allOb;const allot=allOb&&$('allQui').value=='nos'?n('t_all')*n('t_pers'):0;
+ const sense=base+durAdj+equip+tec+dia+comb+peat+alt+allot;
+ const r=parseFloat($('arr').value)||1;
+ const net=Math.round(sense*100)/100;
+ const fac=$('fac').value=='mt',mt=fac?must(net,kmT):null,bf=fac?mt.B:net,iva=fac?Math.round(bf*0.21*100)/100:0,tot=bf+iva;
+ last={gL,allOb,allot,tec,dur,eq,t,km,kmT,base,durAdj,equip,dia,fFurgo,fCotxe,comb,peat,alt,net,fac,mt,bf,iva,tot,arrd:net-sense};
+ $('total').textContent=eur2(tot);
+ $('subt').textContent=(fac?'Total al client amb IVA · net per al grup '+eur(net)+' · ':'Sense factura · ')+kmT.toLocaleString('ca-ES')+' km en total · combustible '+eur2(comb);
+ const L=[['Actuació 2 h',base],[durAdj?'Concert de '+(dur==1.5?'1 h 30':dur==2.5?'2 h 30':dur+' h'):null,durAdj],[equip?'Equip de so i llums':null,equip],[tec?'Tècnic de so':null,tec],[dia?'Suplement '+DIES[t]:null,dia],
+  ['Furgoneta anada i tornada',fFurgo],['Cotxe anada i tornada',fCotxe],[peat?'Peatges (2 vehicles, anada i tornada)':null,peat],[allot?'Allotjament':null,allot],...gL.map(([a,b])=>[esc(a),b]),[Math.abs(net-sense)>0.005?'Arrodoniment':null,net-sense],[fac?'Net per al grup':null,net],[fac?'Mustramit: Seg. Social + cobertures':null,fac?mt.ssE+mt.ssT:0],[fac?'Mustramit: IRPF '+n('m_irpf')+'%':null,fac?mt.irpf:0],[fac?'Mustramit: servei':null,fac?mt.serv:0],[fac&&Math.abs(mt.extra)>0.005?'Ajust':null,fac?mt.extra:0],[fac?'Base de la factura':null,bf],[iva?'IVA 21%':null,iva]];
+ $('det').innerHTML=L.filter(x=>x[0]).map(([a,b])=>'<li><span>'+a+'</span><span>'+(Number.isInteger(b)?eur(b):eur2(b))+'</span></li>').join('');
+ $('origTxt').textContent=$('orig').value||'casa';
+ $('maps').href='https://www.google.com/maps/dir/'+encodeURIComponent($('orig').value)+'/'+encodeURIComponent($('lloc').value||'');
+ rep(last);
+ save();
+}
+function txt(){const c=last,lloc=$('lloc').value.trim(),dt=$('data').value;let df='';if(dt){const[y,m,d]=dt.split('-');df=d+'/'+m+'/'+y}
+ const durS=c.dur==1.5?'1 h 30':c.dur==2.5?'2 h 30':c.dur+' h';
+ if(lang=='ca'){const eq=(c.eq=='tot'?'Inclou equip de so i llums':'Equip de so i llums a càrrec de l\'organització')+(c.tec?', amb tècnic de so.':'.\n* Cal tècnic de so (obligatori), a càrrec de l\'organització.');
+  return 'Pressupost Mi Mejor Versión'+(lloc?' – '+lloc:'')+'\n'+(df?'Data: '+df+($('hora').value?' a les '+$('hora').value:'')+'\n':'')+'Concert participatiu de '+durS+' sense pauses.\n'+eq+'\nDesplaçament inclòs.'+(c.allOb?(c.allot?'\nAllotjament inclòs.':'\n* Cal allotjament per a '+n('t_pers')+' persones (obligatori), a càrrec de l\'organització.'):'')+'\n\nPreu: '+eur2(c.tot)+(c.fac?' (IVA inclòs, amb factura)':'')+'\n\nQualsevol dubte, ens dius!'}
+ const eq=(c.eq=='tot'?'Incluye equipo de sonido y luces':'Equipo de sonido y luces a cargo de la organización')+(c.tec?', con técnico de sonido.':'.\n* Es necesario técnico de sonido (obligatorio), a cargo de la organización.');
+ return 'Presupuesto Mi Mejor Versión'+(lloc?' – '+lloc:'')+'\n'+(df?'Fecha: '+df+($('hora').value?' a las '+$('hora').value:'')+'\n':'')+'Concierto participativo de '+durS+' sin pausas.\n'+eq+'\nDesplazamiento incluido.'+(c.allOb?(c.allot?'\nAlojamiento incluido.':'\n* Es necesario alojamiento para '+n('t_pers')+' personas (obligatorio), a cargo de la organización.'):'')+'\n\nPrecio: '+eur2(c.tot)+(c.fac?' (IVA incluido, con factura)':'')+'\n\n¡Cualquier duda, nos dices!'}
+document.querySelectorAll('.lang').forEach(b=>b.addEventListener('click',()=>{lang=b.dataset.l;document.querySelectorAll('.lang').forEach(x=>x.setAttribute('aria-pressed',x===b))}));
+const dlP=(async()=>{try{return await window.claude?.use?.('downloads')}catch(e){return null}})();
+function pdfData(){const c=last,dur=c.dur==1.5?'1:30H':c.dur==2.5?'2:30H':'2H';
+ const g=c.gL.map(x=>[x[0],x[1]]);
+ return {lang,client:$('client').value.trim(),lloc:$('lloc').value.trim(),data:$('data').value,durTxt:dur,material:c.eq=='tot',
+  act:c.base+c.durAdj+c.equip,tec:c.tec,trans:c.comb+c.peat,allot:c.allot,gastos:g,fac:c.fac,gest:c.fac?Math.round((c.bf-c.net)*100)/100:0,base:c.bf,iva:c.iva,total:c.tot,
+  notaTec:!c.tec,notaAllo:c.allOb&&!c.allot,pers:n('t_pers')}}
+window.pdfData=pdfData;
+$('veure').addEventListener('click',async()=>{const m=$('copiat');let w=null;try{w=window.open('','_blank')}catch(e){}
+ if(!w){m.textContent='Aquí no es pot obrir una pestanya nova: fes servir "Descarregar el PDF".';return}
+ try{w.document.title='Generant el PDF…';w.document.body.textContent='Generant el PDF…'}catch(e){}
+ m.textContent='Generant el PDF…';
+ try{const blob=await window.generarPDF(pdfData());w.location.href=URL.createObjectURL(blob);m.textContent='PDF obert en una pestanya nova.'}
+ catch(e){try{w.close()}catch(x){}m.textContent='No s\'ha pogut generar el PDF. Torna-ho a provar.'}});
+$('pdf').addEventListener('click',async()=>{const b=$('pdf'),m=$('copiat');b.disabled=true;m.textContent='Generant el PDF…';
+ try{const blob=await window.generarPDF(pdfData());const dl=await dlP;const nom=(lang=='ca'?'Pressupost':'Presupuesto')+' '+(($('client').value.trim()||$('lloc').value.trim()||'MMV').replace(/[\\/:*?"<>|]/g,''))+'.pdf';
+  if(!dl){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=nom;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);m.textContent='Fet! PDF descarregat: '+nom}
+  else{await dl.save({filename:nom,data:blob});m.textContent='Fet! PDF descarregat: '+nom}}
+ catch(e){m.textContent='No s\'ha pogut generar o desar el PDF. Torna-ho a provar.'}
+ b.disabled=false});
+$('reset').addEventListener('click',()=>{TAR.forEach(k=>{if($(k).type=='checkbox')$(k).checked=DEF[k];else $(k).value=DEF[k]});calc()});
+document.addEventListener('input',calc);document.addEventListener('change',e=>{if(e.target.id!='data')calc()});
+
+const smpP=(async()=>{try{return await window.claude?.use?.('sample')}catch(e){return null}})();
+let rTimer=0,rKey='',busy=false;
+const rutaAuto=(ms)=>{clearTimeout(rTimer);rTimer=setTimeout(()=>{const k=[$('lloc').value.trim(),$('orig').value.trim(),$('data').value,$('hora').value].join('|');if($('lloc').value.trim().length<3||k==rKey)return;rKey=k;ruta()},ms)};
+$('lloc').addEventListener('input',()=>rutaAuto(1800));
+$('lloc').addEventListener('change',()=>rutaAuto(50));
+$('lloc').addEventListener('keydown',e=>{if(e.key=='Enter'){e.preventDefault();$('lloc').blur();rutaAuto(50)}});
+for(const i of['data','hora','orig'])$(i).addEventListener('change',()=>{if(rKey)rutaAuto(800)});
+$('ruta').addEventListener('click',()=>{rKey=[$('lloc').value.trim(),$('orig').value.trim(),$('data').value,$('hora').value].join('|');ruta()});
+// Sense Claude (a la web): ruta amb OpenStreetMap (Nominatim + OSRM). Peatges estimats per km de via de peatge.
+const PEAT_KM=0.13;
+async function geo(q){const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=es,ad,fr,pt&accept-language=ca&q='+encodeURIComponent(q));const j=await r.json();if(!j[0])throw new Error('no trobat');return j[0]}
+async function osrm(a,b,ex){const r=await fetch('https://router.project-osrm.org/route/v1/driving/'+a.lon+','+a.lat+';'+b.lon+','+b.lat+'?overview=false&steps=true'+(ex?'&exclude=toll':''));const j=await r.json();if(j.code!='Ok')throw new Error(j.code);return j.routes[0]}
+function peatges(rt){let km=0;const vies=new Set();for(const l of rt.legs)for(const st of l.steps)if((st.intersections||[]).some(i=>(i.classes||[]).includes('toll'))){km+=st.distance/1000;if(st.ref)vies.add(st.ref.split(';')[0])}return{km,vies:[...vies]}}
+async function rutaMapa(dest,orig,info){
+ const b=$('ruta');busy=true;b.hidden=true;info.textContent='Calculant km i peatges fins a '+dest+'…';
+ try{
+  const [A,B]=await Promise.all([geo(orig),geo(dest)]);
+  const rap=await osrm(A,B,false);let rt=rap,lliure=null;
+  const pr=peatges(rap);
+  if(pr.km>0){try{lliure=await osrm(A,B,true);if(lliure.duration-rap.duration<600)rt=lliure}catch(e){}}
+  const p=rt===rap?pr:{km:0,vies:[]};
+  const km=Math.round(rt.distance/1000),h=rt.duration/3600,pt=Math.round(p.km*PEAT_KM*100)/100;
+  $('km').value=km;$('hores').value=Math.round(h*4)/4;$('peat').value=pt;
+  info.textContent='';$('det2').hidden=false;
+  $('rutaDet').textContent='Ruta més ràpida per OpenStreetMap: '+km+' km i unes '+(x=>Math.floor(x)+' h'+(x%1?' '+Math.round(x%1*60)+' min':''))(n('hores'))+' d\'anada. '+(p.km?'Passa per '+Math.round(p.km)+' km de peatge'+(p.vies.length?' ('+p.vies.join(', ')+')':'')+': estimat a '+eur2(pt)+' per vehicle. Revisa-ho si el preu va just.':(lliure&&rt===lliure?'Hi ha una ruta amb peatge, però estalvia menys de 10 min: s\'agafa la gratuïta.':'Sense peatges.'));
+  calc();
+ }catch(e){info.textContent='No s\'ha pogut calcular la ruta. Revisa el nom del lloc o posa els km i peatges a mà.'}
+ busy=false;b.hidden=false;
+}
+async function ruta(){if(busy)return;
+ const info=$('rutaInfo'),dest=$('lloc').value.trim(),orig=$('orig').value.trim()||'Mollet del Vallès';
+ if(!dest){info.textContent='Escriu primer on és el bolo.';$('lloc').focus();return}
+ const smp=await smpP;
+ if(!smp)return rutaMapa(dest,orig,info);
+ const dt=$('data').value,dia=(dt?dt+' ('+DIES[$('tipus').value]+')':'dia no indicat')+', concert a les '+($('hora').value||'22:00')+' (arribem unes 3 h abans per muntar i marxem 1 h després d\'acabar)';
+ const q='Ets un assistent que calcula rutes per carretera a Espanya. Busca al web la ruta més habitual en cotxe (la que proposaria Google Maps, la més ràpida) de "'+orig+'" a "'+dest+'".\n'+
+ 'Dona: els km per carretera NOMÉS D\'ANADA, i els peatges que es paguen en aquesta ruta per a un vehicle LLEUGER (turisme o furgoneta de categoria lleugera), amb les tarifes vigents. '+
+ 'Dia del bolo: '+dia+'. Calcula les hores de pas d\'anada i tornada a partir d\'això i aplica la tarifa que toqui (hora punta o no, cap de setmana o feiner). '+
+ 'Recorda que a Catalunya l\'AP-7, l\'AP-2 i la C-33 ja no tenen peatge des del 2021; sí que en tenen la C-32 Castelldefels-El Vendrell, la C-16 Sant Cugat-Manresa, els túnels de Vallvidrera i el túnel del Cadí, i fora de Catalunya altres autopistes (AP-68, AP-6, AP-9, etc.). Tria sempre la ruta més ràpida i eficient: si el peatge només estalvia menys de 10 minuts, agafa l\'alternativa gratuïta.\n'+
+ 'Respon NOMÉS amb JSON: {"km_anada":número,"hores_anada":número en hores (ex. 1.75),"peatges":[{"via":"text curt","preu":número en euros per l\'anada}],"peatge_anada_total":número,"ruta":"resum curt de les vies principals","fonts":["url",...]}.';
+ const b=$('ruta');busy=true;b.hidden=true;info.textContent='Calculant km i peatges fins a '+dest+'…';
+ try{
+  const lim=await smp.limits?.().catch(()=>({}));
+  const r=await smp.json(q,{webSearch:!!(lim&&lim.webSearch),modelTier:'default'});
+  const km=Math.round(Number(r.km_anada)),pt=Math.round((Number(r.peatge_anada_total)||0)*100)/100;
+  if(!isFinite(km)||km<=0)throw new Error('sense km');
+  $('km').value=km;{const h=Number(r.hores_anada);if(isFinite(h)&&h>0)$('hores').value=Math.round(h*4)/4}$('peat').value=isFinite(pt)?pt:0;
+  const ps=(Array.isArray(r.peatges)?r.peatges:[]).filter(x=>x&&x.via).map(x=>String(x.via)+' '+eur2(Number(x.preu)||0));
+  info.textContent='';const dd=$('rutaDet');$('det2').hidden=false;dd.textContent='Ruta: '+String(r.ruta||'')+'. '+km+' km i unes '+(h=>Math.floor(h)+' h'+(h%1?' '+Math.round(h%1*60)+' min':''))(n('hores'))+' d\'anada. '+(ps.length?'Peatges d\'anada per vehicle: '+ps.join(', ')+'.':'Sense peatges.')+' És una estimació: revisa-la si el preu és ajustat.';
+  const f=(Array.isArray(r.fonts)?r.fonts:[]).map(String).filter(u=>/^https:\/\//.test(u)).slice(0,3);
+  f.forEach((u,i)=>{const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener';a.textContent=' font '+(i+1);dd.append(a)});
+  calc();
+ }catch(e){info.textContent=e&&e.code=='rate_limited'?'Massa consultes seguides. Torna-ho a provar d\'aquí a una estona.':'No s\'ha pogut calcular. Torna-ho a provar o posa els km i peatges a mà.'}
+ busy=false;b.hidden=false;
+}
+calc();
+}
+</script>
+
+<script>
+{const B={"s": "xOJsYU1geyAy/Kjig8cZ1g==", "i": "DsotgMy0r7Scs4EZ", "n": 250000, "c": "jIAJYGRazmMOV/6H1ZNskI4KSySXKMRGS49tUdDEEOiOVKxuRNfEyclyFKZE8dTliZWfdT2T/8wDj9JKAyE3LjtXtCM+aNZuJhEHk8PLb53Mj7wFKQxorCn45K/C5qYtlTIrGkVHD1LW7Lazj1KGmJdkeBpNDPMupG/LyDKx0Bd24uWKhmPkhaVVBEi84ipVUhPP4d8655EuncsyNXxd5m0uGyrk7TXYppt3EWV8RH2Nk9pps315mcDwKRFk7UujZd3ggXj2uy/WKRveORUUDwqnFtR22xNR7EGNLGBhMy42CC/8stfAIwC5iO2iMEsBWdACb/A+0GZdwS8PQk+L4K4uwLpR1X/2xwY128jDD9WKmT+thqEadmEee3CiXppHH5Ltfr2d0KMHEseKRRKkczZ7EOjAWsTzbc+a8N8HqeaStTpZmNiv0nN+ZVJ2/txd5IIUcdBx715XC2kX23mpSsiBvrUuzlm8No4LL+hudJm7afhzLVPQ3zhKfPEc/NQ2EJSqLP+ycvuP15gEurVFAL+Q5sxby8m8eaQyTb6jy+isTvtle8huOQLpH2MF+2tVYNmYeygV8HGMdo9Jnyf54ipXEjUpt7Gd0fSS6NaA4E0BgeMgHxbtsHmoINP9PE23VBGBpnY/63LR8BoZpnmv9zNSxSQtHRYMg5hSwB33lJWS4/VXV6IhLmXczVqcH6OjByuZ0ekftRchul1VcRBctRyKeZAPb+QW/E90oklljmJ+DrHYvji3KNkfxl+inBS4MZBCOSvdHIqufFro+oEopMTk5wmod3Z3GE6wKMVBVYBBdVCMlbLGVZlivLhf+J+jH5ImrL9oVbILHMKzH0eJc2bO2gFrkfa6KHW2GRXaa3jzSu7lZJvzSgQ2uYNZf6jxbB0Gy92w2Y2c4DV3GUfVt8uTJNyf13toXlRgzsdzMKg0Wg3d3gPxgQ+TS9LWMyrk4c3BE0UhgXAKCv+4bp2N0I6utkhvE2Pv/AbKJ2YznMV9dvleFQf5ed+XMenlqjDWE7omXYCuJaT1OrMe3GQIWnWGPIPjBkoKSIzZ43ZaFfaljHdJbPCI3f+4j/7Ud/8nJno4LgGX9nfkQfTv/TPzb35HtzmbrXdyF6u2Zh0X6G79VJlArTxV30JA0kfGaKdAX3C5RO73azDFKPtAjcjUUeGwRDsxfHopWmSJC5KnZ9XnbmtNlX3P2dREbY9bSbRUA1o6FdzzJ0LtvuUbmujS4zkBjxyf7rtPcefoYJ9K+SL3Lw9FvQsCHrFHPcDIL607OKDnEr4wXf1g0Y6yyNa+AaY9mPmqMVly15S+WxU5oTqxoj9q7+ToDk4diLkQTxgYuBWNdrN3bTX9FUPaXtM4P6bGGrarmfZSu6LCHgHmjGYZkPvYasf5CuPD+sRYNWkpMG22kK6Mzzvhl1wOhq+097k76Y2x7Xi2HYXwHRxOhPSZ3AjOwmxPGEXdpsnvPdWukLV6986fkHI7FkaIYDtV3ivo8jPjLSX2lPSGMoTVTf0x5co1v2CpKHY2nQ/bRiua3Mnj74sEBuFgWI2WxRYPH8cQZ0uLNMwipcVIMwprPgpgye2nF1rcaXTV9B4o7mMnnJ/5V/zpJzrBecxKtZaYxdeyUuW8gcH3jFy74NDpn7+KwOQ2QzGmhpD/jQCuGyjIzmdRbHWZTBMgO5IuKJlxKLDBNpNWGkpbFm6Rn1UFtf3QBBjCTO8/0+b57Q8KD/r9GGJ4NYUmNyCMwnhw78dtm/dTg5fuecs/J/tjnRDIKt96SlSQvHMStNkMESyucSOTZLn04R1YtEDwq90kfdKPzoQDkmCUN+onRm46goGdkKwEETutjqn1mjlklEKEo8TXE4a771ckYgRR0cni3V/BryF9AiJ0OVGPhhLZwzFroq9q7LkQxEVkQKoqemCf8+D/LzQ/rmMaOpD1qTXwhyR7gKIuN9JBfQ6r6VEYM/tgsmlf3t2W6Zn/vj1ZNGtQ6ACk0M+tr5SPSxI1rJBKQZLpjkMYZV6ExlQ5VQ7U1YAzet1rgGpki7BJ5weMufGqSODtalb2XuGbaLsGiVrlb1GW5BGDMryzxCsstdCBDA2N40319DxGW49Ok7Bo6Num5FN1LqyZFBVoDIfzkwdYRUZpTP2ro+Xrdar84UjfX8CPltT0NrZQMV6nVdd5np5zilZBrkPtJeEdWLpYjTAhnpKauhJ6L9q3a3L/7g/ZOjnGBNLDDeHG607BU/po9/KW4khGhTApiFmc7/UF90cAjX3anleFQncM3WJWwMs/3BF94HMtu22R8hT7k1l+u5edd0WFu8jM0H8PVgtVvEm56Ccs3DWaiSorPgRBsNlS4vB4gaU+Qo8iingNV2FiR6rV/fhWOzvRLkYz8ALOULba3kxfc5YgmbfDqlnkBrua6yvVDJNn630KV3lOoftkhiE4r3rkplDqR/0ZrrQHS7E47/2ZDCScGhHXP3QUpgGrbpp22RXtrwhedaSTU3R3nROAzVeOLI7XV3keviItG2S9vi0geY+beaVWQQXsmR8wkmM7rlTbiXo9fLjoR+6lO527LjNsJ/wdZqyyH724zneJWkc743FHXO94azD2xT7PxwRd8qHuZxa+oT4aLdJ45KjbwBngjwseuVH3GBV0o31ySURukA7zRMzmXQmphuE9cFgFiqnbT+YDF1+0QtH1w2x3ut7qWG/I5NhOaX3N6Ye6bLXWRK21sDpRyXWKB3MNJcECuaMV0y7BkLAaxe7/NxeY/Mx5YyqX38Yyegd956q5Bn0mtdwaIG3iiKa2OiUbjzEdjKseZAjRjYmysYoXK39oxENjrfVOVDl1FUZyn60kQAQJoomGDbZ1lj1ADPwaLZhIS/6uwntgEp+ua6uxSjm6Cx/8unq3pbbmWV4IK28S6lMqdZ93EHctvMEJU39FfP7NHB2xza1prwSKyzQ1EIwhw0wzM4bZu4NWWWJ02nFR10dL8i+RSfwWRcGwc/D66cbY+0sLRofmrYpdLZQMKnuDOlqncSVh/yc/nqPsGwfUN2zufTAvh5wYbdbTYSy1W3SsCQWJxoZQ2I6npbgBfWshKuBi2ViVExkPer2Ef0IrASSqytYEzu9SBtpXp4P0cZ8kZKKP3KuAOPEE5knmatX6OgpgNg3UK1oIyWbgM76eyfJAamQrPL89FXNoJa3Z0Hpu230rV30z29lLa0VoIO/DAkgeRqh2n4z7FivNjTqUl0hu1VpocIEsLH5ni77/ig=="};
+const d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function obre(pw){const k0=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+ const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:d(B.s),iterations:B.n,hash:'SHA-256'},k0,{name:'AES-GCM',length:256},false,['decrypt']);
+ const p=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:d(B.i)},k,d(B.c))));
+ const old=document.getElementById('rep'),t=document.createElement('template');t.innerHTML=p.html;const nw=t.content.firstElementChild;nw.open=old.open||true;old.replaceWith(nw);
+ new Function(p.js)();document.dispatchEvent(new Event('input'));try{localStorage.setItem('mmv-rep',pw)}catch(e){}}
+document.getElementById('repLock').addEventListener('submit',async e=>{e.preventDefault();const er=document.getElementById('repErr');er.textContent='Comprovant…';
+ try{await obre(document.getElementById('repPw').value)}catch(x){er.textContent='Contrasenya incorrecta.'}});
+try{const g=localStorage.getItem('mmv-rep');if(g)obre(g).then(()=>{document.getElementById('rep').open=false}).catch(()=>localStorage.removeItem('mmv-rep'))}catch(e){}
+}
+</script>
+<script src="pdf.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
