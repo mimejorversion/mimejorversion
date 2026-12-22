@@ -87,7 +87,25 @@ def butlleti_ue():
             "font": "Comissió Europea, Weekly Oil Bulletin"}
 
 
+def historic():
+    """Fitxer històric del butlletí: l'última fila d'Espanya, amb la seva data."""
+    import openpyxl
+    url = ("https://energy.ec.europa.eu/document/download/906e60ca-8b6a-44e7-8589-652854d2fd3f_en"
+           "?filename=Weekly_Oil_Bulletin_Prices_History_maticni_4web.xlsx")
+    wb = openpyxl.load_workbook(io.BytesIO(baixa(url, 300)), data_only=True, read_only=True)
+    print("Fulls:", wb.sheetnames)
+    ws = wb.worksheets[0]
+    for i, r in enumerate(ws.iter_rows(max_row=6, max_col=40, values_only=True)):
+        print("fila", i, r)
+    raise ValueError("només diagnòstic")
+
+
 out = None
+for f in (historic,):
+    try:
+        f()
+    except Exception as e:
+        print(f.__name__, ":", e)
 for f in (ministeri, butlleti_ue):
     try:
         out = f()
