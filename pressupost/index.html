@@ -166,7 +166,14 @@ const val=e=>e.type=='checkbox'?e.checked:e.value;const DEF={};TAR.forEach(k=>DE
 const KEY='mmv-tarifes-v7';
 try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');for(const k in s)if($(k)){if($(k).type=='checkbox')$(k).checked=!!s[k];else $(k).value=s[k]}}catch(e){}
 // Preus del combustible: s'actualitzen sols cada dia (combustible.json, mediana de la província de Barcelona)
-fetch('combustible.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!(j.gasoil>0)||!(j.benzina>0))return;$('p_d').value=j.gasoil;$('p_g').value=j.benzina;const d=String(j.data||'').split('-').reverse().join('-');$('pcomb').textContent='Actualitzat sol cada dia: preu del '+d+' a la '+(j.zona||'província de Barcelona')+'.';save();calc()}).catch(()=>{});
+(async()=>{const aplica=j=>{if(!j||!(j.gasoil>0)||!(j.benzina>0))return false;$('p_d').value=j.gasoil;$('p_g').value=j.benzina;$('pcomb').textContent='Actualitzat sol: preu del '+String(j.data).split('-').reverse().join('-')+' (mediana de les gasolineres de la província de Barcelona).';save();calc();return true};
+ const avui=new Date().toISOString().slice(0,10);
+ try{const c=JSON.parse(localStorage.getItem('mmv-comb')||'null');if(c&&c.data==avui&&aplica(c))return}catch(e){}
+ try{const r=await fetch('https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroProvincia/08',{headers:{Accept:'application/json'}});const d=await r.json();
+  const med=k=>{const v=(d.ListaEESSPrecio||[]).map(e=>parseFloat(String(e[k]||'').replace(',','.'))).filter(x=>x>0.5&&x<4).sort((a,b)=>a-b);return v.length>50?Math.round(v[v.length>>1]*1000)/1000:0};
+  const j={gasoil:med('Precio Gasoleo A'),benzina:med('Precio Gasolina 95 E5'),data:avui};
+  if(aplica(j)){try{localStorage.setItem('mmv-comb',JSON.stringify(j))}catch(e){}return}}catch(e){}
+ try{const r=await fetch('combustible.json',{cache:'no-store'});if(r.ok)aplica(await r.json())}catch(e){}})();
 const save=()=>{try{const o={};TAR.forEach(k=>o[k]=val($(k)));localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}};
 const n=i=>{const v=parseFloat(String($(i).value).replace(',','.'));return isFinite(v)?v:0};
 const eur=v=>v.toLocaleString('ca-ES',{minimumFractionDigits:0,maximumFractionDigits:0})+' €';
