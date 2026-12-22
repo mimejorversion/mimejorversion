@@ -148,7 +148,7 @@ header a{color:#fff}
 <summary>Repartiment entre músics</summary>
 <p class="nota" style="margin-top:0">Intern: no surt al PDF del pressupost.</p>
 <div class="row">
-<div><label for="qui">Qui aconsegueix el bolo?</label><select id="qui"><option>Oriol</option><option>Guillem</option><option>Pablo</option><option>Albert</option><option>Joel</option><option>Extern</option></select></div>
+<div><label for="qui">Qui aconsegueix el bolo?</label><select id="qui"><option>Oriol</option><option>Guillem</option><option>Pabel</option><option>Albert</option><option>Joel</option><option>Extern</option></select></div>
 <div><label for="extNom">Nom de l'extern <small>(si n'hi ha)</small></label><input id="extNom" placeholder="Nom"></div>
 </div>
 <label class="chk"><input id="tecExt" type="checkbox" checked> El tècnic de so es paga a part (és despesa)</label>
@@ -202,7 +202,7 @@ $('gastos').addEventListener('click',e=>{const d=e.target.dataset.del;if(d!==und
 $('addG').addEventListener('click',()=>{G.push({c:'',v:''});drawG();$('gastos').lastElementChild.querySelector('input').focus()});
 drawG();
 window.claude?.hot?.ready?.(d=>{if(d&&Array.isArray(d.G)&&d.G.length){G=d.G;drawG();calc()}});
-const MUS=[['Oriol',.245],['Guillem',.245],['Pablo',.17],['Albert',.17],['Joel',.17],['Extern',0]];
+const MUS=[['Oriol',.245],['Guillem',.245],['Pabel',.17],['Albert',.17],['Joel',.17],['Extern',0]];
 function rep(c){
  const qui=$('qui').value,tecD=$('tecExt').checked?c.tec:0;
  const D=[['Combustible',c.comb],['Peatges',c.peat],['Allotjament',c.allot],['Tècnic de so',tecD],...c.gL.map(([a,b])=>[esc(a),b])].filter(x=>x[1]);
