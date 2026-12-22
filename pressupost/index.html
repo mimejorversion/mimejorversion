@@ -129,7 +129,7 @@ header a{color:#fff}
 <div><label for="p_d">Gasoil (€/l)</label><input id="p_d" type="number" inputmode="decimal" step="0.001" value="1.638"></div>
 <div><label for="p_g">Benzina 95 (€/l)</label><input id="p_g" type="number" inputmode="decimal" step="0.001" value="1.442"></div>
 </div>
-<p class="nota">Preus mitjans a Espanya del 15-12-2026. Per veure el preu d'avui: <a href="https://geoportalgasolineras.es/" target="_blank" rel="noopener">Geoportal de gasolineres</a> (geoportalgasolineras.es).</p>
+<p class="nota"><span id="pcomb">Preus mitjans a Espanya del 15-12-2026.</span> Per veure el preu d'avui: <a href="https://geoportalgasolineras.es/" target="_blank" rel="noopener">Geoportal de gasolineres</a> (geoportalgasolineras.es).</p>
 <div class="row">
 <div><label for="orig">Sortim de</label><input id="orig" value="Mollet del Vallès"></div>
 <input id="arr" type="hidden" value="1">
@@ -165,6 +165,8 @@ const TAR=['t_base','t_mitja','t_menys','t_so','t_tec','c_furgo','f_furgo','c_co
 const val=e=>e.type=='checkbox'?e.checked:e.value;const DEF={};TAR.forEach(k=>DEF[k]=val($(k)));
 const KEY='mmv-tarifes-v7';
 try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');for(const k in s)if($(k)){if($(k).type=='checkbox')$(k).checked=!!s[k];else $(k).value=s[k]}}catch(e){}
+// Preus del combustible: s'actualitzen sols cada dia (combustible.json, mediana de la província de Barcelona)
+fetch('combustible.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(!j||!(j.gasoil>0)||!(j.benzina>0))return;$('p_d').value=j.gasoil;$('p_g').value=j.benzina;const d=String(j.data||'').split('-').reverse().join('-');$('pcomb').textContent='Actualitzat sol cada dia: preu del '+d+' a la '+(j.zona||'província de Barcelona')+'.';save();calc()}).catch(()=>{});
 const save=()=>{try{const o={};TAR.forEach(k=>o[k]=val($(k)));localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}};
 const n=i=>{const v=parseFloat(String($(i).value).replace(',','.'));return isFinite(v)?v:0};
 const eur=v=>v.toLocaleString('ca-ES',{minimumFractionDigits:0,maximumFractionDigits:0})+' €';

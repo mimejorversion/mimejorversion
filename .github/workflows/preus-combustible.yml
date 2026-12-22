@@ -1,0 +1,28 @@
+# Cada dia actualitza el preu del gasoil i la benzina de la calculadora de pressupostos.
+name: Preus del combustible
+
+on:
+  schedule:
+    - cron: "15 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  preus:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/preus-combustible.py
+      - name: Desa combustible.json si ha canviat
+        run: |
+          if git diff --quiet -- pressupost/combustible.json && git ls-files --error-unmatch pressupost/combustible.json >/dev/null 2>&1; then
+            echo "Preus iguals"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pressupost/combustible.json
+          git commit -m "Actualitza preus del combustible"
+          git push
