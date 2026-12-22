@@ -59,7 +59,7 @@ header a{color:#fff}
 <img src="logo.webp" alt="Mi Mejor Versión" width="220" height="134" style="display:block;max-width:55%;height:auto;margin:0 auto 6px">
 <h1>Pressupost d'un bolo</h1>
 <label for="lloc" style="color:#fff;margin-top:16px">On és el bolo?</label>
-<input id="lloc" placeholder="Escriu el poble, ex.: Cardona" autocomplete="off" style="font-size:20px;min-height:56px;background:#fff;color:#16283a;border-color:#fff">
+<div style="position:relative"><input id="lloc" placeholder="Poble, masia, restaurant o local…" autocomplete="off" style="font-size:20px;min-height:56px;background:#fff;color:#16283a;border-color:#fff"><div id="sug" role="listbox" hidden style="position:absolute;left:0;right:0;top:100%;margin-top:4px;background:#fff;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.18);z-index:20;overflow:hidden;color:#16283a"></div></div>
 <p id="rutaInfo" aria-live="polite" style="margin:8px 0 0;font-size:15px"></p>
 <button id="ruta" type="button" hidden style="margin-top:8px;min-height:44px;border:2px solid #fff;background:transparent;color:#fff;border-radius:12px;padding:6px 14px;font:700 15px 'Nunito Sans',sans-serif;cursor:pointer">Tornar a calcular</button>
 </header>
@@ -271,7 +271,7 @@ document.addEventListener('input',calc);document.addEventListener('change',e=>{i
 
 const smpP=(async()=>{try{return await window.claude?.use?.('sample')}catch(e){return null}})();
 let rTimer=0,rKey='',busy=false;
-const rutaAuto=(ms)=>{clearTimeout(rTimer);rTimer=setTimeout(()=>{const k=[$('lloc').value.trim(),$('orig').value.trim(),$('data').value,$('hora').value].join('|');if($('lloc').value.trim().length<3||k==rKey)return;rKey=k;ruta()},ms)};
+const rutaAuto=(ms)=>{clearTimeout(rTimer);rTimer=setTimeout(()=>{if(ms>100&&!$('sug').hidden)return;const k=[$('lloc').value.trim(),$('orig').value.trim(),$('data').value,$('hora').value].join('|');if($('lloc').value.trim().length<3||k==rKey)return;rKey=k;ruta()},ms)};
 $('lloc').addEventListener('input',()=>rutaAuto(1800));
 $('lloc').addEventListener('change',()=>rutaAuto(50));
 $('lloc').addEventListener('keydown',e=>{if(e.key=='Enter'){e.preventDefault();$('lloc').blur();rutaAuto(50)}});
@@ -279,7 +279,19 @@ for(const i of['data','hora','orig'])$(i).addEventListener('change',()=>{if(rKey
 $('ruta').addEventListener('click',()=>{rKey=[$('lloc').value.trim(),$('orig').value.trim(),$('data').value,$('hora').value].join('|');ruta()});
 // Sense Claude (a la web): ruta amb OpenStreetMap (Nominatim + OSRM). Peatges estimats per km de via de peatge.
 const PEAT_KM=0.13;
-async function geo(q){const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=es,ad,fr,pt&accept-language=ca&q='+encodeURIComponent(q));const j=await r.json();if(!j[0])throw new Error('no trobat');return j[0]}
+let SEL=null;
+async function photon(q,lim){const r=await fetch('https://photon.komoot.io/api/?limit='+lim+'&lat=41.54&lon=2.21&q='+encodeURIComponent(q));const j=await r.json();return(j.features||[]).filter(f=>!f.properties.countrycode||/^(ES|AD|FR|PT)$/.test(f.properties.countrycode)).map(f=>{const p=f.properties,nm=p.name||[p.street,p.housenumber].filter(Boolean).join(' '),loc=[p.city||p.town||p.village||p.district,p.county||p.state].filter((x,i,a)=>x&&x!=nm&&a.indexOf(x)==i);return{lat:f.geometry.coordinates[1],lon:f.geometry.coordinates[0],nom:nm||loc[0]||q,lloc:loc.join(', '),label:[nm,loc[0]].filter((x,i,a)=>x&&a.indexOf(x)==i).join(', ')}})}
+async function geo(q){if(SEL&&SEL.label==q)return SEL;
+ try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=es,ad,fr,pt&accept-language=ca&q='+encodeURIComponent(q));const j=await r.json();if(j[0])return j[0]}catch(e){}
+ const f=await photon(q,1);if(!f[0])throw new Error('no trobat');return f[0]}
+// Suggeriments mentre s'escriu: pobles, masies, restaurants, empreses... (Photon / OpenStreetMap)
+{const box=$('sug'),inp=$('lloc');let st=0,seq=0,act=-1,items=[];
+ const tanca=()=>{box.hidden=true;act=-1};
+ const tria=it=>{SEL=it;inp.value=it.label;tanca();rutaAuto(50)};
+ const pinta=()=>{box.innerHTML='';items.forEach((it,i)=>{const d=document.createElement('div');d.setAttribute('role','option');d.style.cssText='padding:10px 14px;cursor:pointer;border-top:1px solid #eee;font-size:15px;line-height:1.25'+(i==act?';background:#eef5fb':'');d.innerHTML='<b></b><br><small style="color:#666"></small>';d.querySelector('b').textContent=it.nom;d.querySelector('small').textContent=it.lloc;d.addEventListener('mousedown',e=>{e.preventDefault();tria(it)});box.append(d)});box.hidden=!items.length};
+ inp.addEventListener('input',()=>{SEL=null;clearTimeout(st);const q=inp.value.trim();if(q.length<3){items=[];tanca();return}const k=++seq;st=setTimeout(async()=>{try{const r=await photon(q,6);if(k!=seq)return;items=r;act=-1;pinta()}catch(e){}},300)});
+ inp.addEventListener('keydown',e=>{if(box.hidden)return;if(e.key=='ArrowDown'||e.key=='ArrowUp'){e.preventDefault();act=(act+(e.key=='ArrowDown'?1:items.length-1))%items.length;pinta()}else if(e.key=='Enter'&&act>=0){e.stopImmediatePropagation();e.preventDefault();tria(items[act]);inp.blur()}else if(e.key=='Escape')tanca()},true);
+ inp.addEventListener('blur',()=>setTimeout(tanca,150));}
 async function osrm(a,b,ex){const r=await fetch('https://router.project-osrm.org/route/v1/driving/'+a.lon+','+a.lat+';'+b.lon+','+b.lat+'?overview=false&steps=true'+(ex?'&exclude=toll':''));const j=await r.json();if(j.code!='Ok')throw new Error(j.code);return j.routes[0]}
 function peatges(rt){let km=0;const vies=new Set();for(const l of rt.legs)for(const st of l.steps)if((st.intersections||[]).some(i=>(i.classes||[]).includes('toll'))){km+=st.distance/1000;if(st.ref)vies.add(st.ref.split(';')[0])}return{km,vies:[...vies]}}
 async function rutaMapa(dest,orig,info){
@@ -304,7 +316,7 @@ async function ruta(){if(busy)return;
  const smp=await smpP;
  if(!smp)return rutaMapa(dest,orig,info);
  const dt=$('data').value,dia=(dt?dt+' ('+DIES[$('tipus').value]+')':'dia no indicat')+', concert a les '+($('hora').value||'22:00')+' (arribem unes 3 h abans per muntar i marxem 1 h després d\'acabar)';
- const q='Ets un assistent que calcula rutes per carretera a Espanya. Busca al web la ruta més habitual en cotxe (la que proposaria Google Maps, la més ràpida) de "'+orig+'" a "'+dest+'".\n'+
+ const q='Ets un assistent que calcula rutes per carretera a Espanya. Busca al web la ruta més habitual en cotxe (la que proposaria Google Maps, la més ràpida) de "'+orig+'" a "'+dest+'"'+(SEL&&SEL.label==dest?' (coordenades '+(+SEL.lat).toFixed(5)+', '+(+SEL.lon).toFixed(5)+')':'')+'. Pot ser un poble o un local concret (masia, restaurant, empresa...).\n'+
  'Dona: els km per carretera NOMÉS D\'ANADA, i els peatges que es paguen en aquesta ruta per a un vehicle LLEUGER (turisme o furgoneta de categoria lleugera), amb les tarifes vigents. '+
  'Dia del bolo: '+dia+'. Calcula les hores de pas d\'anada i tornada a partir d\'això i aplica la tarifa que toqui (hora punta o no, cap de setmana o feiner). '+
  'Recorda que a Catalunya l\'AP-7, l\'AP-2 i la C-33 ja no tenen peatge des del 2021; sí que en tenen la C-32 Castelldefels-El Vendrell, la C-16 Sant Cugat-Manresa, els túnels de Vallvidrera i el túnel del Cadí, i fora de Catalunya altres autopistes (AP-68, AP-6, AP-9, etc.). Tria sempre la ruta més ràpida i eficient: si el peatge només estalvia menys de 10 minuts, agafa l\'alternativa gratuïta.\n'+
