@@ -6,7 +6,13 @@ import json, statistics, urllib.request, datetime, sys
 URL = ("https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/"
        "PreciosCarburantes/EstacionesTerrestres/FiltroProvincia/08")
 req = urllib.request.Request(URL, headers={"Accept": "application/json", "User-Agent": "Mozilla/5.0"})
-d = json.load(urllib.request.urlopen(req, timeout=120))
+try:
+    d = json.load(urllib.request.urlopen(req, timeout=120))
+except Exception as e:
+    # El Ministeri sovint refusa connexions de fora d'Espanya (servidors de GitHub).
+    # No és greu: la calculadora ja demana els preus directament des del navegador.
+    print("No s'han pogut baixar els preus:", e)
+    sys.exit(0)
 
 def mediana(camp):
     v = []
