@@ -69,7 +69,20 @@ def butlleti_ue():
     b, g = num(fila[col_b]), num(fila[col_d])
     if not (0.5 < b < 4 and 0.5 < g < 4):
         raise ValueError(f"Valors estranys {b} {g}")
-    return {"gasoil": g, "benzina": b, "data": m.group(1) if m else AVUI,
+    data = None
+    for r in files[:15]:
+        for c in r:
+            if isinstance(c, (datetime.datetime, datetime.date)):
+                data = c.date().isoformat() if isinstance(c, datetime.datetime) else c.isoformat()
+                break
+            t = re.search(r"(\d{1,2})[/.-](\d{1,2})[/.-](20\d\d)", str(c or ""))
+            if t:
+                data = f"{t.group(3)}-{int(t.group(2)):02d}-{int(t.group(1)):02d}"
+                break
+        if data:
+            break
+    print("Data trobada al full:", data, "| al nom del fitxer:", m.group(1) if m else None)
+    return {"gasoil": g, "benzina": b, "data": data or (m.group(1) if m else AVUI),
             "zona": "mitjana d'Espanya (butlletí setmanal de la UE)",
             "font": "Comissió Europea, Weekly Oil Bulletin"}
 
