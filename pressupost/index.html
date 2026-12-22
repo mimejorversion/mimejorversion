@@ -166,7 +166,7 @@ const val=e=>e.type=='checkbox'?e.checked:e.value;const DEF={};TAR.forEach(k=>DE
 const KEY='mmv-tarifes-v7';
 try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');for(const k in s)if($(k)){if($(k).type=='checkbox')$(k).checked=!!s[k];else $(k).value=s[k]}}catch(e){}
 // Preus del combustible: s'actualitzen sols cada dia (combustible.json, mediana de la província de Barcelona)
-(async()=>{const aplica=j=>{if(!j||!(j.gasoil>0)||!(j.benzina>0))return false;$('p_d').value=j.gasoil;$('p_g').value=j.benzina;$('pcomb').textContent='Actualitzat sol: preu del '+String(j.data).split('-').reverse().join('-')+' (mediana de les gasolineres de la província de Barcelona).';save();calc();return true};
+(async()=>{const aplica=j=>{if(!j||!(j.gasoil>0)||!(j.benzina>0))return false;$('p_d').value=j.gasoil;$('p_g').value=j.benzina;$('pcomb').textContent='Actualitzat sol: preu del '+String(j.data).split('-').reverse().join('-')+' ('+(j.zona||'mediana de les gasolineres de la província de Barcelona')+').';save();calc();return true};
  const avui=new Date().toISOString().slice(0,10);
  try{const c=JSON.parse(localStorage.getItem('mmv-comb')||'null');if(c&&c.data==avui&&aplica(c))return}catch(e){}
  try{const r=await fetch('https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/FiltroProvincia/08',{headers:{Accept:'application/json'}});const d=await r.json();
