@@ -97,6 +97,8 @@ header a{color:#fff}
 <label>Altres despeses <small>(sopar, parking, lloguers, material…)</small></label>
 <div id="gastos"></div>
 <button type="button" id="addG" class="btn alt" style="margin-top:0">+ Afegir despesa</button>
+<label for="promo">Promoció <small>(descompte en % sobre el preu de l'actuació; 0 = cap)</small></label>
+<div style="display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:10px"><input id="promoNom" placeholder="Nom (opcional), ex.: Promoció Nadal" autocomplete="off"><input id="promo" type="number" inputmode="decimal" min="0" max="100" step="1" value="0" aria-label="Descompte (%)" placeholder="%"></div>
 <label for="fac">Factura</label>
 <select id="fac"><option value="no">Sense factura</option><option value="mt">Amb factura (Mustramit, 1 músic)</option></select>
 </section>
@@ -236,13 +238,14 @@ function calc(){
  const hh=parseInt(($('hora').value||'22').split(':')[0],10),nit=!(hh>=6&&hh<19);$('nitTxt').textContent=nit?'De nit':'De dia';const allOb=n('hores')>2&&nit;$('allBox').hidden=!allOb;const allot=allOb&&$('allQui').value=='nos'?n('t_all')*n('t_pers'):0;
  const sense=base+durAdj+equip+tec+dia+comb+peat+alt+allot;
  const r=parseFloat($('arr').value)||1;
- const net=Math.round(sense*100)/100;
+ const pct=Math.min(100,Math.max(0,n('promo')||0)),desc=Math.round((base+durAdj+equip)*pct)/100,promoNom=$('promoNom').value.trim();
+ const net=Math.round((sense-desc)*100)/100;
  const fac=$('fac').value=='mt',mt=fac?must(net,kmT):null,bf=fac?mt.B:net,iva=fac?Math.round(bf*0.21*100)/100:0,tot=bf+iva;
- last={gL,allOb,allot,tec,dur,eq,t,km,kmT,base,durAdj,equip,dia,fFurgo,fCotxe,comb,peat,alt,net,fac,mt,bf,iva,tot,arrd:net-sense};
+ last={gL,allOb,allot,tec,dur,eq,t,km,kmT,base,durAdj,equip,dia,fFurgo,fCotxe,comb,peat,alt,net,fac,mt,bf,iva,tot,arrd:net-(sense-desc),pct,desc,promoNom};
  $('total').textContent=eur2(tot);
  $('subt').textContent=(fac?'Total al client amb IVA · net per al grup '+eur(net)+' · ':'Sense factura · ')+kmT.toLocaleString('ca-ES')+' km en total · combustible '+eur2(comb);
  const L=[['Actuació 2 h',base],[durAdj?'Concert de '+(dur==1.5?'1 h 30':dur==2.5?'2 h 30':dur+' h'):null,durAdj],[equip?'Equip de so i llums':null,equip],[tec?'Tècnic de so':null,tec],[dia?'Suplement '+DIES[t]:null,dia],
-  ['Furgoneta anada i tornada',fFurgo],['Cotxe anada i tornada',fCotxe],[peat?'Peatges (2 vehicles, anada i tornada)':null,peat],[allot?'Allotjament':null,allot],...gL.map(([a,b])=>[esc(a),b]),[Math.abs(net-sense)>0.005?'Arrodoniment':null,net-sense],[fac?'Net per al grup':null,net],[fac?'Mustramit: Seg. Social + cobertures':null,fac?mt.ssE+mt.ssT:0],[fac?'Mustramit: IRPF '+n('m_irpf')+'%':null,fac?mt.irpf:0],[fac?'Mustramit: servei':null,fac?mt.serv:0],[fac&&Math.abs(mt.extra)>0.005?'Ajust':null,fac?mt.extra:0],[fac?'Base de la factura':null,bf],[iva?'IVA 21%':null,iva]];
+  ['Furgoneta anada i tornada',fFurgo],['Cotxe anada i tornada',fCotxe],[peat?'Peatges (2 vehicles, anada i tornada)':null,peat],[allot?'Allotjament':null,allot],...gL.map(([a,b])=>[esc(a),b]),[desc?esc(promoNom||'Promoció')+' (−'+pct+'% de l\'actuació)':null,-desc],[Math.abs(net-(sense-desc))>0.005?'Arrodoniment':null,net-(sense-desc)],[fac?'Net per al grup':null,net],[fac?'Mustramit: Seg. Social + cobertures':null,fac?mt.ssE+mt.ssT:0],[fac?'Mustramit: IRPF '+n('m_irpf')+'%':null,fac?mt.irpf:0],[fac?'Mustramit: servei':null,fac?mt.serv:0],[fac&&Math.abs(mt.extra)>0.005?'Ajust':null,fac?mt.extra:0],[fac?'Base de la factura':null,bf],[iva?'IVA 21%':null,iva]];
  $('det').innerHTML=L.filter(x=>x[0]).map(([a,b])=>'<li><span>'+a+'</span><span>'+(Number.isInteger(b)?eur(b):eur2(b))+'</span></li>').join('');
  $('origTxt').textContent=$('orig').value||'casa';
  $('maps').href='https://www.google.com/maps/dir/'+encodeURIComponent($('orig').value)+'/'+encodeURIComponent($('lloc').value||'');
@@ -260,7 +263,7 @@ const dlP=(async()=>{try{return await window.claude?.use?.('downloads')}catch(e)
 function pdfData(){const c=last,dur=c.dur==1.5?'1:30H':c.dur==2.5?'2:30H':'2H';
  const g=c.gL.map(x=>[x[0],x[1]]);
  return {lang,client:$('client').value.trim(),lloc:$('lloc').value.trim(),data:$('data').value,durTxt:dur,material:c.eq=='tot',
-  act:c.base+c.durAdj+c.equip,tec:c.tec,trans:c.comb+c.peat,allot:c.allot,gastos:g,fac:c.fac,gest:c.fac?Math.round((c.bf-c.net)*100)/100:0,base:c.bf,iva:c.iva,total:c.tot,
+  act:Math.round((c.base+c.durAdj+c.equip-c.desc)*100)/100,tec:c.tec,trans:c.comb+c.peat,allot:c.allot,gastos:g,fac:c.fac,gest:c.fac?Math.round((c.bf-c.net)*100)/100:0,base:c.bf,iva:c.iva,total:c.tot,
   notaTec:!c.tec,notaAllo:c.allOb&&!c.allot,pers:n('t_pers')}}
 window.pdfData=pdfData;
 $('veure').addEventListener('click',async()=>{const m=$('copiat');let w=null;try{w=window.open('','_blank')}catch(e){}
