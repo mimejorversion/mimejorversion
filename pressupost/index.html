@@ -251,6 +251,7 @@ function calc(){
  $('maps').href='https://www.google.com/maps/dir/'+encodeURIComponent($('orig').value)+'/'+encodeURIComponent($('lloc').value||'');
  rep(last);
  save();
+ window.prepPDF?.();
 }
 function txt(){const c=last,lloc=$('lloc').value.trim(),dt=$('data').value;let df='';if(dt){const[y,m,d]=dt.split('-');df=d+'/'+m+'/'+y}
  const durS=c.dur==1.5?'1 h 30':c.dur==2.5?'2 h 30':c.dur+' h';
@@ -266,16 +267,32 @@ function pdfData(){const c=last,dur=c.dur==1.5?'1:30H':c.dur==2.5?'2:30H':'2H';
   act:c.base+c.durAdj+c.equip,promo:c.desc?[c.promoNom,c.pct,-c.desc]:null,tec:c.tec,trans:c.comb+c.peat,allot:c.allot,gastos:g,fac:c.fac,gest:c.fac?Math.round((c.bf-c.net)*100)/100:0,base:c.bf,iva:c.iva,total:c.tot,
   notaTec:!c.tec,notaAllo:c.allOb&&!c.allot,pers:n('t_pers')}}
 window.pdfData=pdfData;
-$('veure').addEventListener('click',async()=>{const m=$('copiat');let w=null;try{w=window.open('','_blank')}catch(e){}
- if(!w){m.textContent='Aquí no es pot obrir una pestanya nova: fes servir "Descarregar el PDF".';return}
- try{w.document.title='Generant el PDF…';w.document.body.textContent='Generant el PDF…'}catch(e){}
+// El PDF es prepara per endavant (quan canvien les dades), perquè en tocar el botó
+// es pugui obrir o compartir a l'instant: al mòbil (sobretot iPhone) si s'espera massa es bloqueja.
+const PC={k:'',blob:null,p:null};let pcT=0;
+const nomPDF=()=>(lang=='ca'?'Pressupost':'Presupuesto')+' '+(($('client').value.trim()||$('lloc').value.trim()||'MMV').replace(/[\\/:*?"<>|]/g,''))+'.pdf';
+const getPDF=()=>{const d=pdfData(),k=JSON.stringify(d);if(PC.k==k&&PC.p)return PC.p;PC.k=k;PC.blob=null;PC.p=window.generarPDF(d).then(b=>{if(PC.k==k)PC.blob=b;return b});PC.p.catch(()=>{if(PC.k==k){PC.k='';PC.p=null}});return PC.p};
+const llest=()=>{try{return PC.blob&&PC.k==JSON.stringify(pdfData())?PC.blob:null}catch(e){return null}};
+window.prepPDF=()=>{clearTimeout(pcT);pcT=setTimeout(()=>{if(window.generarPDF)getPDF().catch(()=>{})},1200)};
+const mobil=matchMedia('(pointer:coarse)').matches||/iPhone|iPad|Android/i.test(navigator.userAgent);
+$('veure').addEventListener('click',async()=>{const m=$('copiat'),b0=llest();
+ if(b0){const u=URL.createObjectURL(b0);const w=window.open(u,'_blank');if(!w)location.href=u;m.textContent='PDF obert.';return}
+ let w=null;try{w=window.open('','_blank')}catch(e){}
  m.textContent='Generant el PDF…';
- try{const blob=await window.generarPDF(pdfData());w.location.href=URL.createObjectURL(blob);m.textContent='PDF obert en una pestanya nova.'}
- catch(e){try{w.close()}catch(x){}m.textContent='No s\'ha pogut generar el PDF. Torna-ho a provar.'}});
-$('pdf').addEventListener('click',async()=>{const b=$('pdf'),m=$('copiat');b.disabled=true;m.textContent='Generant el PDF…';
- try{const blob=await window.generarPDF(pdfData());const dl=await dlP;const nom=(lang=='ca'?'Pressupost':'Presupuesto')+' '+(($('client').value.trim()||$('lloc').value.trim()||'MMV').replace(/[\\/:*?"<>|]/g,''))+'.pdf';
-  if(!dl){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=nom;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);m.textContent='Fet! PDF descarregat: '+nom}
-  else{await dl.save({filename:nom,data:blob});m.textContent='Fet! PDF descarregat: '+nom}}
+ try{w&&(w.document.body.textContent='Generant el PDF…')}catch(e){}
+ try{const blob=await getPDF(),u=URL.createObjectURL(blob);if(w)w.location.href=u;else location.href=u;m.textContent='PDF obert.'}
+ catch(e){try{w&&w.close()}catch(x){}m.textContent='No s\'ha pogut generar el PDF. Torna-ho a provar.'}});
+const desa=async(blob,nom,m)=>{const dl=await dlP;
+ if(dl){await dl.save({filename:nom,data:blob});m.textContent='Fet! PDF descarregat: '+nom;return}
+ const f=new File([blob],nom,{type:'application/pdf'});
+ if(mobil&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:nom});m.textContent='Fet! Tria "Desa a Fitxers" o envia\'l directament.';return}catch(e){if(e&&e.name=='AbortError'){m.textContent='';return}}}
+ const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=nom;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);m.textContent='Fet! PDF descarregat: '+nom};
+$('pdf').addEventListener('click',async()=>{const b=$('pdf'),m=$('copiat'),nom=nomPDF(),b0=llest();
+ if(b0){try{await desa(b0,nom,m)}catch(e){m.textContent='No s\'ha pogut desar el PDF. Prova "Veure el PDF".'}return}
+ b.disabled=true;m.textContent='Generant el PDF…';
+ try{const blob=await getPDF();
+  if(mobil&&!(await dlP)){b.disabled=false;b.textContent='Descarregar ara';m.textContent='PDF a punt: torna a tocar el botó.';setTimeout(()=>{b.textContent='Descarregar el PDF'},8000);return}
+  await desa(blob,nom,m)}
  catch(e){m.textContent='No s\'ha pogut generar o desar el PDF. Torna-ho a provar.'}
  b.disabled=false});
 $('reset').addEventListener('click',()=>{TAR.forEach(k=>{if($(k).type=='checkbox')$(k).checked=DEF[k];else $(k).value=DEF[k]});calc()});
