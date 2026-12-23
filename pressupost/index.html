@@ -263,7 +263,7 @@ const dlP=(async()=>{try{return await window.claude?.use?.('downloads')}catch(e)
 function pdfData(){const c=last,dur=c.dur==1.5?'1:30H':c.dur==2.5?'2:30H':'2H';
  const g=c.gL.map(x=>[x[0],x[1]]);
  return {lang,client:$('client').value.trim(),lloc:$('lloc').value.trim(),data:$('data').value,durTxt:dur,material:c.eq=='tot',
-  act:Math.round((c.base+c.durAdj+c.equip-c.desc)*100)/100,tec:c.tec,trans:c.comb+c.peat,allot:c.allot,gastos:g,fac:c.fac,gest:c.fac?Math.round((c.bf-c.net)*100)/100:0,base:c.bf,iva:c.iva,total:c.tot,
+  act:c.base+c.durAdj+c.equip,promo:c.desc?[c.promoNom,c.pct,-c.desc]:null,tec:c.tec,trans:c.comb+c.peat,allot:c.allot,gastos:g,fac:c.fac,gest:c.fac?Math.round((c.bf-c.net)*100)/100:0,base:c.bf,iva:c.iva,total:c.tot,
   notaTec:!c.tec,notaAllo:c.allOb&&!c.allot,pers:n('t_pers')}}
 window.pdfData=pdfData;
 $('veure').addEventListener('click',async()=>{const m=$('copiat');let w=null;try{w=window.open('','_blank')}catch(e){}

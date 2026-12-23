@@ -2,7 +2,7 @@
 (function(){
 const T={
 es:{tit:'PRESUPUESTO',cli:'Cliente: ',ubi:'Ubicación: ',fec:'Fecha: ',desc:'DESCRIPCIÓN',tot:'TOTAL',
- act:(d,m)=>'ACTUACIÓN DE '+d+(m?' INCLUYENDO MATERIAL':''),tec:'TÉCNICO DE SONIDO',trans:'TRANSPORTE',allo:'ALOJAMIENTO',gest:'GESTIÓN, ALTA Y SEGURIDAD SOCIAL',base:'BASE IMPONIBLE',iva:'IVA (21%)',
+ act:(d,m)=>'ACTUACIÓN DE '+d+(m?' INCLUYENDO MATERIAL':''),tec:'TÉCNICO DE SONIDO',promo:'PROMOCIÓN',trans:'TRANSPORTE',allo:'ALOJAMIENTO',gest:'GESTIÓN, ALTA Y SEGURIDAD SOCIAL',base:'BASE IMPONIBLE',iva:'IVA (21%)',
  mes:['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'],de:' de ',
  notaTec:'* Técnico de sonido obligatorio, a cargo de la organización.',notaAllo:n=>'* Alojamiento obligatorio para '+n+' personas, a cargo de la organización.',
  t2:['CLÁUSULA DE SEGURIDAD Y CONDICIONES DE','EJECUCIÓN DE LA ACTUACIÓN'],
@@ -14,7 +14,7 @@ es:{tit:'PRESUPUESTO',cli:'Cliente: ',ubi:'Ubicación: ',fec:'Fecha: ',desc:'DES
  ['ACEPTACIÓN DE CONDICIONES',['La aceptación del presupuesto implica la conformidad total con las cláusulas y condiciones del grupo.']]],
  fn:'Presupuesto'},
 ca:{tit:'PRESSUPOST',cli:'Client: ',ubi:'Ubicació: ',fec:'Data: ',desc:'DESCRIPCIÓ',tot:'TOTAL',
- act:(d,m)=>'ACTUACIÓ DE '+d+(m?' AMB MATERIAL INCLÒS':''),tec:'TÈCNIC DE SO',trans:'TRANSPORT',allo:'ALLOTJAMENT',gest:'GESTIÓ, ALTA I SEGURETAT SOCIAL',base:'BASE IMPOSABLE',iva:'IVA (21%)',
+ act:(d,m)=>'ACTUACIÓ DE '+d+(m?' AMB MATERIAL INCLÒS':''),tec:'TÈCNIC DE SO',promo:'PROMOCIÓ',trans:'TRANSPORT',allo:'ALLOTJAMENT',gest:'GESTIÓ, ALTA I SEGURETAT SOCIAL',base:'BASE IMPOSABLE',iva:'IVA (21%)',
  mes:['gener','febrer','març','abril','maig','juny','juliol','agost','setembre','octubre','novembre','desembre'],de:' de ',
  notaTec:'* Tècnic de so obligatori, a càrrec de l\'organització.',notaAllo:n=>'* Allotjament obligatori per a '+n+' persones, a càrrec de l\'organització.',
  t2:['CLÀUSULA DE SEGURETAT I CONDICIONS','D\'EXECUCIÓ DE L\'ACTUACIÓ'],
@@ -35,7 +35,7 @@ async function load(){
  return assets={f,logo:'data:image/png;base64,'+await b64('logo-gris.png'),peu:'data:image/jpeg;base64,'+await b64('peu.jpg')};
 }
 function just(doc,l,x,y,w,full){const ws=l.trim().split(/\s+/);if(!full||ws.length<2){doc.text(l,x,y);return}const tw=ws.reduce((a,v)=>a+doc.getTextWidth(v),0),g=(w-tw)/(ws.length-1);let cx=x;for(const v of ws){doc.text(v,cx,y);cx+=doc.getTextWidth(v)+g}}
-const eu=v=>v.toFixed(2).replace('.',',')+' €';
+const eu=v=>(v<0?'- ':'')+Math.abs(v).toFixed(2).replace('.',',')+' €';
 const INK=[74,63,61];
 
 window.generarPDF=async function(d){
@@ -55,7 +55,7 @@ window.generarPDF=async function(d){
  doc.setFont('Q','Bold');doc.setFontSize(9);doc.text(t.desc,L,top+8,{charSpace:.4});doc.text(t.tot,177,top+8,{align:'center',charSpace:.4});
  doc.setLineWidth(1.1);doc.line(L,top+14.5,R,top+14.5);
  y=top+23;
- const rows=[[t.act(d.durTxt,d.material),d.act],[t.tec,d.tec],[t.trans,d.trans],[t.allo,d.allot],...d.gastos.map(g=>[g[0].toUpperCase(),g[1]]),[t.gest,d.gest]].filter(r=>r[1]);
+ const rows=[[t.act(d.durTxt,d.material),d.act],d.promo?[(d.promo[0]||t.promo).toUpperCase()+' (-'+String(d.promo[1]).replace('.',',')+'%)',d.promo[2]]:[0,0],[t.tec,d.tec],[t.trans,d.trans],[t.allo,d.allot],...d.gastos.map(g=>[g[0].toUpperCase(),g[1]]),[t.gest,d.gest]].filter(r=>r[1]);
  for(const[txt,v]of rows){doc.setFont('Q','Medium');doc.setFontSize(14.5);const ls=doc.splitTextToSize(txt,112);doc.text(ls,L,y,{charSpace:.45});doc.setFont('Q','Light');doc.text(eu(v),R,y,{align:'right'});y+=9.8*ls.length}
  y+=4;doc.setLineWidth(1.1);doc.line(L,y,R,y);y+=10;
  doc.setFontSize(14);
