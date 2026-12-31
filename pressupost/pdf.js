@@ -26,6 +26,30 @@ ca:{tit:'PRESSUPOST',cli:'Client: ',ubi:'Ubicació: ',fec:'Data: ',desc:'DESCRIP
  ['ACCEPTACIÓ DE CONDICIONS',['L\'acceptació del pressupost implica la conformitat total amb les clàusules i condicions del grup.']]],
  fn:'Pressupost'}};
 
+// Condicions per a casaments (d.boda). Si fac és cert s'hi afegeix la paga i senyal.
+// Els textos entre claudàtors són punts pendents de decidir: surten en vermell al PDF.
+const B={
+ca:{t2:['CONDICIONS DE L\'ACTUACIÓ','PER A CASAMENTS'],
+ notaTec:'* Tècnic de so obligatori, a càrrec dels contractants.',notaAllo:n=>'* Allotjament obligatori per a '+n+' persones, a càrrec dels contractants.',
+ cl:f=>[['ESPAI PER AL GRUP',['Els contractants reservaran un espai només per al grup, on càpiguen amb seguretat els músics i el material. Durant el muntatge, la prova de so i l\'actuació, no hi podrà entrar ningú ni s\'hi podran deixar begudes o altres objectes sense permís del grup.']],
+ ['PERSONA DE CONTACTE',['Els contractants indicaran al grup una persona de contacte, que pot ser algú de l\'espai, de l\'organització del casament o de la seva confiança. Haurà d\'estar localitzable des que arribi el grup fins que acabi el desmuntatge, per ajudar a resoldre qualsevol incidència.']],
+ ['PLUJA I MAL TEMPS',['Si l\'actuació és a l\'aire lliure, els contractants hauran de tenir previst un espai cobert o una altra alternativa on es pugui tocar amb seguretat.','Si el mal temps posa en perill les persones o el material, l\'actuació s\'aturarà fins que es pugui reprendre o traslladar a l\'espai alternatiu. Si no es pot començar per aquest motiu: [pendent: canvi de data o part del preu].']],
+ ['SEGURETAT',['El grup podrà aturar l\'actuació si hi ha perill per als convidats, els músics, el personal tècnic o el material. Sempre que la situació ho permeti, abans de donar-la per acabada avisarà la persona de contacte per buscar-hi una solució.']],
+ ...(f?[['RESERVA DE LA DATA',['La data quedarà reservada quan els contractants paguin una paga i senyal de [pendent: import o percentatge], que es descomptarà del preu total.']]]:[]),
+ ['PAGAMENT',['Es pagarà el preu íntegre si l\'actuació ja ha començat i s\'ha d\'aturar per la pluja o per un altre motiu aliè al grup, o si no es pot fer per una causa imputable als contractants. Si no es fa o s\'atura per una causa imputable al grup, no es cobrarà la part que no s\'hagi fet i es retornarà el que ja s\'hagi pagat per aquesta part.']],
+ ['CANCEL·LACIÓ I CANVI DE DATA',['Si els contractants cancel·len l\'actuació: [pendent: què es cobra i amb quina antelació]. Si volen canviar la data, el grup mirarà de trobar-ne una altra segons la seva disponibilitat.','Si és el grup qui cancel·la, retornarà tots els imports que els contractants hagin pagat.']],
+ ['ACCEPTACIÓ DE LES CONDICIONS',['L\'acceptació del pressupost implica la conformitat amb aquestes condicions, que no limiten els drets que la llei reconeix als contractants com a consumidors.']]]},
+es:{t2:['CONDICIONES DE LA ACTUACIÓN','PARA BODAS'],
+ notaTec:'* Técnico de sonido obligatorio, a cargo de los contratantes.',notaAllo:n=>'* Alojamiento obligatorio para '+n+' personas, a cargo de los contratantes.',
+ cl:f=>[['ESPACIO PARA EL GRUPO',['Los contratantes reservarán un espacio solo para el grupo, en el que quepan con seguridad los músicos y el material. Durante el montaje, la prueba de sonido y la actuación, nadie podrá entrar en él ni dejar bebidas u otros objetos sin permiso del grupo.']],
+ ['PERSONA DE CONTACTO',['Los contratantes indicarán al grupo una persona de contacto, que puede ser alguien del espacio, de la organización de la boda o de su confianza. Deberá estar localizable desde la llegada del grupo hasta el final del desmontaje, para ayudar a resolver cualquier incidencia.']],
+ ['LLUVIA Y MAL TIEMPO',['Si la actuación es al aire libre, los contratantes deberán tener previsto un espacio cubierto u otra alternativa donde se pueda tocar con seguridad.','Si el mal tiempo pone en peligro a las personas o el material, la actuación se detendrá hasta que se pueda reanudar o trasladar al espacio alternativo. Si no se puede empezar por este motivo: [pendiente: cambio de fecha o parte del precio].']],
+ ['SEGURIDAD',['El grupo podrá detener la actuación si hay peligro para los invitados, los músicos, el personal técnico o el material. Siempre que la situación lo permita, antes de darla por terminada avisará a la persona de contacto para buscar una solución.']],
+ ...(f?[['RESERVA DE LA FECHA',['La fecha quedará reservada cuando los contratantes paguen una señal de [pendiente: importe o porcentaje], que se descontará del precio total.']]]:[]),
+ ['PAGO',['Se pagará el precio íntegro si la actuación ya ha empezado y se tiene que detener por la lluvia o por otro motivo ajeno al grupo, o si no se puede hacer por una causa imputable a los contratantes. Si no se hace o se detiene por una causa imputable al grupo, no se cobrará la parte que no se haya hecho y se devolverá lo que ya se haya pagado por esa parte.']],
+ ['CANCELACIÓN Y CAMBIO DE FECHA',['Si los contratantes cancelan la actuación: [pendiente: qué se cobra y con qué antelación]. Si quieren cambiar la fecha, el grupo intentará encontrar otra según su disponibilidad.','Si es el grupo quien cancela, devolverá todos los importes que los contratantes hayan pagado.']],
+ ['ACEPTACIÓN DE LAS CONDICIONES',['La aceptación del presupuesto implica la conformidad con estas condiciones, que no limitan los derechos que la ley reconoce a los contratantes como consumidores.']]]}};
+
 let assets=null;
 async function b64(url){const b=await (await fetch(url)).arrayBuffer();let s='';const u=new Uint8Array(b);for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)}
 async function load(){
@@ -34,12 +58,13 @@ async function load(){
  const f={};for(const w of['Light','Regular','Medium','Bold'])f[w]=await b64('Quicksand-'+w+'.ttf');
  return assets={f,logo:'data:image/png;base64,'+await b64('logo-gris.png'),peu:'data:image/jpeg;base64,'+await b64('peu.jpg')};
 }
-function just(doc,l,x,y,w,full){const ws=l.trim().split(/\s+/);if(!full||ws.length<2){doc.text(l,x,y);return}const tw=ws.reduce((a,v)=>a+doc.getTextWidth(v),0),g=(w-tw)/(ws.length-1);let cx=x;for(const v of ws){doc.text(v,cx,y);cx+=doc.getTextWidth(v)+g}}
+let pend=false;
+function just(doc,l,x,y,w,full){const ws=l.trim().split(/\s+/),sp=doc.getTextWidth(' '),tw=ws.reduce((a,v)=>a+doc.getTextWidth(v),0),g=full&&ws.length>1?(w-tw)/(ws.length-1):sp;let cx=x;for(const v of ws){if(v[0]=='[')pend=true;doc.setTextColor(...(pend?[200,30,30]:INK));doc.text(v,cx,y);if(v.includes(']'))pend=false;cx+=doc.getTextWidth(v)+g}doc.setTextColor(...INK)}
 const eu=v=>(v<0?'- ':'')+Math.abs(v).toFixed(2).replace('.',',')+' €';
 const INK=[74,63,61];
 
 window.generarPDF=async function(d){
- const a=await load(),t=T[d.lang]||T.es;
+ const a=await load(),t0=T[d.lang]||T.es,b=d.boda&&(B[d.lang]||B.es),t=b?{...t0,...b,cl:b.cl(d.fac)}:t0;
  const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'});
  for(const w in a.f){doc.addFileToVFS('Q-'+w+'.ttf',a.f[w]);doc.addFont('Q-'+w+'.ttf','Q',w)}
  const W=210,L=23,R=186.4;
@@ -69,7 +94,7 @@ window.generarPDF=async function(d){
  doc.addPage();doc.addImage(a.logo,'PNG',W/2-20,8,40,24.3);
  doc.setTextColor(...INK);doc.setFont('Q','Bold');doc.setFontSize(22);doc.text(t.t2[0],W/2,45,{align:'center'});doc.text(t.t2[1],W/2,54.5,{align:'center'});
  y=63;const X=7,MW=196;
- for(const[h,ps]of t.cl){doc.setFont('Q','Bold');doc.setFontSize(8);doc.circle(X+2.2,y-1,.55,'F');doc.text(h,X+5,y,{charSpace:.3});y+=6;
+ for(const[h,ps]of t.cl){doc.setFont('Q','Bold');doc.setFontSize(8);doc.setFillColor(...INK);doc.circle(X+2.2,y-1,.55,'F');doc.text(h,X+5,y,{charSpace:.3});y+=6;
   doc.setFont('Q','Regular');doc.setFontSize(8);
   for(const p of ps){const ls=doc.splitTextToSize(p.toUpperCase(),MW);ls.forEach((l,i)=>{just(doc,l,X,y,MW,i<ls.length-1);y+=6.1})}
   y+=0.6}
