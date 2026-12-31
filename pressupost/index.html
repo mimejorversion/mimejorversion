@@ -101,6 +101,8 @@ header a{color:#fff}
 <div style="display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:10px"><input id="promoNom" placeholder="Nom (opcional), ex.: Promoció Nadal" autocomplete="off"><input id="promo" type="number" inputmode="decimal" min="0" max="100" step="1" value="0" aria-label="Descompte (%)" placeholder="%"></div>
 <label for="fac">Factura</label>
 <select id="fac"><option value="no">Sense factura</option><option value="mt">Amb factura (Mustramit, 1 músic)</option></select>
+<label for="claus">Clàusules del PDF</label>
+<select id="claus"><option value="fm">Festa major i altres actes</option><option value="boda">Casament</option></select>
 </section>
 
 <section id="res" aria-live="polite">
@@ -263,7 +265,7 @@ document.querySelectorAll('.lang').forEach(b=>b.addEventListener('click',()=>{la
 const dlP=(async()=>{try{return await window.claude?.use?.('downloads')}catch(e){return null}})();
 function pdfData(){const c=last,dur=c.dur==1.5?'1:30H':c.dur==2.5?'2:30H':'2H';
  const g=c.gL.map(x=>[x[0],x[1]]);
- return {lang,client:$('client').value.trim(),lloc:$('lloc').value.trim(),data:$('data').value,durTxt:dur,material:c.eq=='tot',
+ return {lang,boda:$('claus').value=='boda',client:$('client').value.trim(),lloc:$('lloc').value.trim(),data:$('data').value,durTxt:dur,material:c.eq=='tot',
   act:c.base+c.durAdj+c.equip,promo:c.desc?[c.promoNom,c.pct,-c.desc]:null,tec:c.tec,trans:c.comb+c.peat,allot:c.allot,gastos:g,fac:c.fac,gest:c.fac?Math.round((c.bf-c.net)*100)/100:0,base:c.bf,iva:c.iva,total:c.tot,
   notaTec:!c.tec,notaAllo:c.allOb&&!c.allot,pers:n('t_pers')}}
 window.pdfData=pdfData;

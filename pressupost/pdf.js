@@ -26,6 +26,27 @@ ca:{tit:'PRESSUPOST',cli:'Client: ',ubi:'Ubicació: ',fec:'Data: ',desc:'DESCRIP
  ['ACCEPTACIÓ DE CONDICIONS',['L\'acceptació del pressupost implica la conformitat total amb les clàusules i condicions del grup.']]],
  fn:'Pressupost'}};
 
+// Condicions per a casaments (d.boda)
+const B={
+ca:{t2:['CONDICIONS DE L\'ACTUACIÓ','PER A CASAMENTS'],
+ notaTec:'* Tècnic de so obligatori, a càrrec dels contractants.',notaAllo:n=>'* Allotjament obligatori per a '+n+' persones, a càrrec dels contractants.',
+ cl:[['ESPAI PER AL GRUP',['Els contractants reservaran un espai només per al grup, on càpiguen amb seguretat els músics i el material. Durant el muntatge, la prova de so i l\'actuació, no hi podrà entrar ningú ni s\'hi podran deixar begudes o altres objectes sense permís del grup.']],
+ ['PERSONA DE CONTACTE',['Els contractants indicaran al grup una persona de contacte, que pot ser algú de l\'espai, de l\'organització del casament o de la seva confiança. Haurà d\'estar localitzable des que arribi el grup fins que acabi el desmuntatge, per ajudar a resoldre qualsevol incidència.']],
+ ['PLUJA I MAL TEMPS',['Si l\'actuació és a l\'aire lliure, els contractants faran tot el possible per traslladar-la a un espai interior o cobert on es pugui tocar amb seguretat en cas de pluja. Si no és possible i no es pot començar, el grup i els contractants buscaran una altra data de mutu acord.','Si el mal temps posa en perill les persones o el material, l\'actuació s\'aturarà fins que es pugui reprendre o traslladar.']],
+ ['SEGURETAT',['El grup podrà aturar l\'actuació si hi ha perill per als convidats, els músics, el personal tècnic o el material. Sempre que la situació ho permeti, abans de donar-la per acabada avisarà la persona de contacte per buscar-hi una solució.']],
+ ['PAGAMENT',['Es pagarà el preu íntegre si l\'actuació ja ha començat i s\'ha d\'aturar per la pluja o per un altre motiu aliè al grup, o si no es pot fer per una causa imputable als contractants. Si no es fa o s\'atura per una causa imputable al grup, no es cobrarà la part que no s\'hagi fet i es retornarà el que ja s\'hagi pagat per aquesta part.']],
+ ['CANCEL·LACIÓ I CANVI DE DATA',['Si els contractants cancel·len l\'actuació, hauran d\'avisar el grup tan aviat com puguin i pagar les despeses justificades que ja hagi fet per a l\'actuació i no pugui recuperar. Si volen canviar la data, el grup mirarà de trobar-ne una altra segons la seva disponibilitat.','Si és el grup qui cancel·la, no cobrarà res i retornarà qualsevol import que ja s\'hagi pagat.']],
+ ['ACCEPTACIÓ DE LES CONDICIONS',['L\'acceptació del pressupost implica la conformitat amb aquestes condicions, que no limiten els drets que la llei reconeix als contractants com a consumidors.']]]},
+es:{t2:['CONDICIONES DE LA ACTUACIÓN','PARA BODAS'],
+ notaTec:'* Técnico de sonido obligatorio, a cargo de los contratantes.',notaAllo:n=>'* Alojamiento obligatorio para '+n+' personas, a cargo de los contratantes.',
+ cl:[['ESPACIO PARA EL GRUPO',['Los contratantes reservarán un espacio solo para el grupo, en el que quepan con seguridad los músicos y el material. Durante el montaje, la prueba de sonido y la actuación, nadie podrá entrar en él ni dejar bebidas u otros objetos sin permiso del grupo.']],
+ ['PERSONA DE CONTACTO',['Los contratantes indicarán al grupo una persona de contacto, que puede ser alguien del espacio, de la organización de la boda o de su confianza. Deberá estar localizable desde la llegada del grupo hasta el final del desmontaje, para ayudar a resolver cualquier incidencia.']],
+ ['LLUVIA Y MAL TIEMPO',['Si la actuación es al aire libre, los contratantes harán todo lo posible por trasladarla a un espacio interior o cubierto donde se pueda tocar con seguridad en caso de lluvia. Si no es posible y no se puede empezar, el grupo y los contratantes buscarán otra fecha de mutuo acuerdo.','Si el mal tiempo pone en peligro a las personas o el material, la actuación se detendrá hasta que se pueda reanudar o trasladar.']],
+ ['SEGURIDAD',['El grupo podrá detener la actuación si hay peligro para los invitados, los músicos, el personal técnico o el material. Siempre que la situación lo permita, antes de darla por terminada avisará a la persona de contacto para buscar una solución.']],
+ ['PAGO',['Se pagará el precio íntegro si la actuación ya ha empezado y se tiene que detener por la lluvia o por otro motivo ajeno al grupo, o si no se puede hacer por una causa imputable a los contratantes. Si no se hace o se detiene por una causa imputable al grupo, no se cobrará la parte que no se haya hecho y se devolverá lo que ya se haya pagado por esa parte.']],
+ ['CANCELACIÓN Y CAMBIO DE FECHA',['Si los contratantes cancelan la actuación, deberán avisar al grupo lo antes posible y pagar los gastos justificados que ya haya hecho para la actuación y no pueda recuperar. Si quieren cambiar la fecha, el grupo intentará encontrar otra según su disponibilidad.','Si es el grupo quien cancela, no cobrará nada y devolverá cualquier importe que ya se haya pagado.']],
+ ['ACEPTACIÓN DE LAS CONDICIONES',['La aceptación del presupuesto implica la conformidad con estas condiciones, que no limitan los derechos que la ley reconoce a los contratantes como consumidores.']]]}};
+
 let assets=null;
 async function b64(url){const b=await (await fetch(url)).arrayBuffer();let s='';const u=new Uint8Array(b);for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)}
 async function load(){
@@ -39,7 +60,7 @@ const eu=v=>(v<0?'- ':'')+Math.abs(v).toFixed(2).replace('.',',')+' €';
 const INK=[74,63,61];
 
 window.generarPDF=async function(d){
- const a=await load(),t=T[d.lang]||T.es;
+ const a=await load(),t0=T[d.lang]||T.es,b=d.boda&&(B[d.lang]||B.es),t=b?{...t0,...b}:t0;
  const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'});
  for(const w in a.f){doc.addFileToVFS('Q-'+w+'.ttf',a.f[w]);doc.addFont('Q-'+w+'.ttf','Q',w)}
  const W=210,L=23,R=186.4;
